@@ -1,1 +1,2 @@
-import RationalSelfSimilarMeasures.Entropy
+import RationalSelfSimilarMeasures.Arithmetic
+import RationalSelfSimilarMeasures.PrefixLaw
