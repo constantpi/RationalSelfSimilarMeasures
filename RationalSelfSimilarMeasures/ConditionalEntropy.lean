@@ -139,6 +139,29 @@ theorem logSum_le {ι : Type*} (I : Finset ι) (p q : ι → ℝ)
   rw [sum_add_distrib, sum_sub_distrib, ← sum_mul, ← mul_sum,
     div_mul_cancel₀ _ hq'.ne', sub_self, add_zero]
 
+
+/-- The entropy of a probability vector is at most the cross entropy with
+any positive prediction vector of total mass one. -/
+theorem massEntropy_le_crossEntropy {ι : Type*} (I : Finset ι) (p q : ι → ℝ)
+    (hp : ∀ i ∈ I, 0 ≤ p i) (hq : ∀ i ∈ I, 0 < q i)
+    (hp₁ : ∑ i ∈ I, p i = 1) (hq₁ : ∑ i ∈ I, q i = 1) :
+    massEntropy I p ≤ -(∑ i ∈ I, p i * Real.log (q i)) := by
+  have ht (i : ι) (hi : i ∈ I) :
+      p i * (Real.log (q i) - Real.log (p i)) ≤ q i - p i := by
+    by_cases hz : p i = 0
+    · simpa [hz] using (hq i hi).le
+    · have hp' : 0 < p i := lt_of_le_of_ne (hp i hi) (Ne.symm hz)
+      have h := mul_le_mul_of_nonneg_left
+        (Real.log_le_sub_one_of_pos (div_pos (hq i hi) hp')) hp'.le
+      have he : p i * (q i / p i) = q i := by rw [mul_comm, div_mul_cancel₀ _ hp'.ne']
+      rw [Real.log_div (hq i hi).ne' hp'.ne', mul_sub, mul_sub _ (q i / p i), mul_one, he] at h
+      simpa only [mul_sub] using h
+  have hs := sum_le_sum (s := I) ht
+  simp only [mul_sub, sum_sub_distrib, hp₁, hq₁, sub_self] at hs
+  rw [massEntropy_eq_sub _ _ hp, hp₁]
+  simp only [Real.negMulLog, Real.log_one, mul_zero, sub_zero, neg_mul, sum_neg_distrib]
+  linarith only [hs]
+
 /-- Combining mass vectors on the same set increases their total weighted entropy. -/
 theorem sum_massEntropy_le {ι κ : Type*} (I : Finset ι) (J : Finset κ) (p : ι → κ → ℝ)
     (hp : ∀ i ∈ I, ∀ j ∈ J, 0 ≤ p i j) :

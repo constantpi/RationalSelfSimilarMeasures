@@ -73,5 +73,30 @@ theorem log_exp_moment_le {ι : Type*} (I : Finset ι) (π g : ι → ℝ) {C E 
   rw [sub_mul, one_mul, mul_assoc] at herr
   linarith
 
+/-- The Gibbs distribution realizes the logarithm of the partition sum as
+its entropy minus its mean cost. This is the finite step of §7.3. -/
+theorem log_sum_exp_eq_entropy_sub_cost {ι : Type*} {I : Finset ι} (hI : I.Nonempty)
+    (cost : ι → ℝ) :
+    let Z := ∑ i ∈ I, Real.exp (-cost i)
+    let p := fun i => Real.exp (-cost i) / Z
+    (∀ i, 0 < p i) ∧ (∑ i ∈ I, p i = 1) ∧
+      Real.log Z = -(∑ i ∈ I, p i * Real.log (p i)) - ∑ i ∈ I, p i * cost i := by
+  dsimp
+  set Z := ∑ i ∈ I, Real.exp (-cost i)
+  let p : ι → ℝ := fun i => Real.exp (-cost i) / Z
+  have hZ : 0 < Z := sum_pos (fun _ _ => Real.exp_pos _) hI
+  have hp : ∀ i, 0 < p i := fun i => div_pos (Real.exp_pos _) hZ
+  have hsum : ∑ i ∈ I, p i = 1 := by
+    simp only [p, div_eq_mul_inv, ← sum_mul]
+    exact mul_inv_cancel₀ hZ.ne'
+  refine ⟨hp, hsum, ?_⟩
+  change Real.log Z = -(∑ i ∈ I, p i * Real.log (p i)) - ∑ i ∈ I, p i * cost i
+  have hlp (i : ι) : Real.log (p i) = -cost i - Real.log Z := by
+    dsimp only [p]
+    rw [Real.log_div (Real.exp_pos _).ne' hZ.ne', Real.log_exp]
+  rw [sum_congr rfl (fun i _ => congrArg (p i * ·) (hlp i))]
+  simp only [mul_sub, mul_neg, sum_sub_distrib, sum_neg_distrib, ← sum_mul, hsum, one_mul]
+  ring
+
 end
 end RationalSelfSimilarMeasures
