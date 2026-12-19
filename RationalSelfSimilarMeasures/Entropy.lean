@@ -1,5 +1,6 @@
 import RationalSelfSimilarMeasures.Model
 import Mathlib.Analysis.Subadditive
+import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-! Section 3.1 and Section 5: finite distributions and existence of the rates. -/
@@ -56,6 +57,43 @@ private theorem collision_le_collision_image {ι κ : Type*} [DecidableEq κ]
     _ ≤ _ :=
       sum_le_sum fun x _ => sum_sq_le_sq_sum _ _ fun i hi => hw i (mem_filter.mp hi).1
 
+private theorem entropy_sum_le_of_card_le {ι : Type*} (I : Finset ι) (p : ι → ℝ)
+    (hp : ∀ i ∈ I, 0 ≤ p i) {C : ℕ} (hIC : I.card ≤ C) :
+    (∑ i ∈ I, Real.negMulLog (p i)) ≤ Real.negMulLog (∑ i ∈ I, p i) +
+      (∑ i ∈ I, p i) * Real.log C := by
+  by_cases hI : I.Nonempty
+  · let k : ℝ := I.card
+    have hk : 0 < k := Nat.cast_pos.mpr (card_pos.mpr hI)
+    have hk' : k ≠ 0 := hk.ne'
+    let W := ∑ i ∈ I, p i
+    have hW : 0 ≤ W := sum_nonneg hp
+    have wsum : ∑ _i ∈ I, k⁻¹ = 1 := by
+      rw [sum_const, nsmul_eq_mul, mul_inv_cancel₀ hk']
+    have hj := Real.concaveOn_negMulLog.le_map_sum (t := I) (w := fun _ => k⁻¹)
+      (p := p) (fun _ _ => inv_nonneg.mpr hk.le) wsum hp
+    simp only [smul_eq_mul, ← mul_sum] at hj
+    change k⁻¹ * (∑ i ∈ I, Real.negMulLog (p i)) ≤ Real.negMulLog (k⁻¹ * W) at hj
+    rw [Real.negMulLog_mul, Real.negMulLog, Real.log_inv] at hj
+    have hlog := Real.log_le_log hk (show k ≤ (C : ℝ) from Nat.cast_le.mpr hIC)
+    calc
+      _ ≤ Real.negMulLog W + W * Real.log k := by
+        have hh := mul_le_mul_of_nonneg_left hj hk.le
+        rw [mul_add, ← mul_assoc, mul_inv_cancel₀ hk', one_mul] at hh
+        have hr : k * (W * (-k⁻¹ * -Real.log k)) + k * (k⁻¹ * W.negMulLog) =
+            W.negMulLog + W * Real.log k := by
+          field_simp [hk']
+          ring
+        exact hr ▸ hh
+      _ ≤ _ := add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hlog hW)
+  · simp [not_nonempty_iff_eq_empty.mp hI]
+
+private theorem collision_sum_le_of_card_le {ι : Type*} (I : Finset ι) (p : ι → ℝ)
+    {C : ℕ} (hIC : I.card ≤ C) :
+    (∑ i ∈ I, p i) ^ 2 ≤ (C : ℝ) * ∑ i ∈ I, (p i) ^ 2 := by
+  have h := sum_mul_sq_le_sq_mul_sq I (fun _ => (1 : ℝ)) p
+  simp only [one_mul, one_pow, sum_const, nsmul_eq_mul, mul_one] at h
+  exact h.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hIC) (sum_nonneg fun i _ => sq_nonneg _))
+
 namespace System
 
 variable (S : System)
@@ -104,7 +142,8 @@ theorem wordWeight_append {n m : ℕ} (u : Fin n → S.scores) (v : Fin m → S.
     S.wordWeight (n + m) (Fin.append u v) = S.wordWeight n u * S.wordWeight m v := by
   simp only [wordWeight, Fin.prod_univ_add, Fin.append_left, Fin.append_right]
 
-private def combine (n : ℕ) (xy : ℝ × ℝ) : ℝ := xy.1 + S.r ^ n * xy.2
+/-- Combining two consecutive partial sums into one value. -/
+def combine (n : ℕ) (xy : ℝ × ℝ) : ℝ := xy.1 + S.r ^ n * xy.2
 
 private theorem prefixValues_add (n m : ℕ) :
     S.prefixValues (n + m) = ((S.prefixValues n) ×ˢ (S.prefixValues m)).image (S.combine n) := by
@@ -184,6 +223,52 @@ theorem prefixEntropy_subadditive : Subadditive S.prefixEntropy := by
   rw [← sum_mul, S.sum_prefixMass, one_mul]
   rfl
 
+/-- A bound on the number of prefix *value* pairs giving the same concatenated
+value. The individual words have already been grouped by their value. -/
+def BoundedConcatenationFibers (C : ℕ) : Prop :=
+  ∀ (n m : ℕ) (z : ℝ),
+    (((S.prefixValues n) ×ˢ (S.prefixValues m)).filter (fun xy => S.combine n xy = z)).card ≤ C
+
+/-- The reverse Shannon inequality in §3.1, given the concatenation fiber bound. -/
+theorem prefixEntropy_add_lower {C : ℕ}
+    (hf : S.BoundedConcatenationFibers C) (n m : ℕ) :
+    S.prefixEntropy n + S.prefixEntropy m - Real.log C ≤ S.prefixEntropy (n + m) := by
+  classical
+  let I := (S.prefixValues n) ×ˢ (S.prefixValues m)
+  let w (xy : ℝ × ℝ) := S.prefixMass n xy.1 * S.prefixMass m xy.2
+  have hw (xy) : 0 ≤ w xy := mul_nonneg (S.prefixMass_nonneg n xy.1) (S.prefixMass_nonneg m xy.2)
+  have hI : ∑ xy ∈ I, Real.negMulLog (w xy) = S.prefixEntropy n + S.prefixEntropy m := by
+    simp only [I, w, sum_product, Real.negMulLog_mul, sum_add_distrib, ← sum_mul, ← mul_sum,
+      S.sum_prefixMass, one_mul]
+    rfl
+  have hmass (x) : ∑ xy ∈ I.filter (fun xy => S.combine n xy = x), w xy =
+      S.prefixMass (n + m) x := (S.prefixMass_add n m x).symm
+  have hsum := sum_le_sum (s := S.prefixValues (n + m)) (fun x _ =>
+    entropy_sum_le_of_card_le (I.filter (fun xy => S.combine n xy = x)) w
+      (fun xy _ => hw xy) (hf n m x))
+  simp only [hmass, sum_add_distrib, ← sum_mul, S.sum_prefixMass, one_mul] at hsum
+  have himage (xy) (hxy : xy ∈ I) : S.combine n xy ∈ S.prefixValues (n + m) := by
+    rw [S.prefixValues_add]
+    exact mem_image_of_mem _ hxy
+  rw [sum_fiberwise_of_maps_to himage, hI] at hsum
+  exact sub_le_iff_le_add.mpr hsum
+
+/-- The reverse collision inequality in §5, given the same fiber bound. -/
+theorem collisionProbability_add_upper {C : ℕ} (hf : S.BoundedConcatenationFibers C) (n m : ℕ) :
+    S.collisionProbability (n + m) ≤ C * (S.collisionProbability n * S.collisionProbability m) := by
+  classical
+  let I := (S.prefixValues n) ×ˢ (S.prefixValues m)
+  let w (xy : ℝ × ℝ) := S.prefixMass n xy.1 * S.prefixMass m xy.2
+  have himage (xy) (hxy : xy ∈ I) : S.combine n xy ∈ S.prefixValues (n + m) := by
+    rw [S.prefixValues_add]
+    exact mem_image_of_mem _ hxy
+  have hsum := sum_le_sum (s := S.prefixValues (n + m)) (fun x _ =>
+    collision_sum_le_of_card_le (I.filter (fun xy => S.combine n xy = x)) w (hf n m x))
+  simp only [show ∀ x, (∑ xy ∈ I.filter (fun xy => S.combine n xy = x), w xy) =
+    S.prefixMass (n + m) x from fun x => (S.prefixMass_add n m x).symm, ← mul_sum] at hsum
+  rw [sum_fiberwise_of_maps_to himage] at hsum
+  simpa only [collisionProbability, I, w, sum_product, mul_pow, ← mul_sum, ← sum_mul] using hsum
+
 /-- The infimum in the definition of `h` is the limit of `H(S_n)/n`. -/
 theorem tendsto_prefixEntropy_div :
     Tendsto (fun n : ℕ => S.prefixEntropy n / n) atTop (𝓝 S.h) := by
@@ -234,6 +319,66 @@ theorem tendsto_collisionEntropy_div :
       exact div_nonneg (neg_nonneg.mpr (Real.log_nonpos
         (S.collisionProbability_pos n).le (S.collisionProbability_le_one n))) (Nat.cast_nonneg n)⟩
   simpa [h₂, Subadditive.lim] using hsub.tendsto_lim hbounded
+
+/-- For every finite prefix the order-two entropy is at most the Shannon entropy. -/
+theorem collisionEntropy_le_prefixEntropy (n : ℕ) :
+    -Real.log (S.collisionProbability n) ≤ S.prefixEntropy n := by
+  let Q := S.collisionProbability n
+  have hQ : 0 < Q := S.collisionProbability_pos n
+  have hx (x : ℝ) (hx : x ∈ S.prefixValues n) :
+      S.prefixMass n x * (Real.log (S.prefixMass n x) - Real.log Q) ≤
+        (S.prefixMass n x) ^ 2 / Q - S.prefixMass n x := by
+    obtain hp | hp := (S.prefixMass_nonneg n x).eq_or_lt
+    · simp [← hp]
+    · have hh := mul_le_mul_of_nonneg_left
+        (Real.log_le_sub_one_of_pos (div_pos hp hQ)) hp.le
+      rw [Real.log_div hp.ne' hQ.ne'] at hh
+      calc
+        _ ≤ _ := hh
+        _ = _ := by rw [mul_sub, mul_one, ← mul_div_assoc, pow_two]
+  have hsum := sum_le_sum (s := S.prefixValues n) hx
+  simp only [mul_sub, sum_sub_distrib, ← sum_mul] at hsum
+  have hsumQ : (∑ x ∈ S.prefixValues n, S.prefixMass n x ^ 2 / Q) = 1 := by
+    simp only [div_eq_mul_inv, ← sum_mul]
+    exact mul_inv_cancel₀ hQ.ne'
+  rw [hsumQ, sum_prefixMass, one_mul, sub_self, sub_nonpos] at hsum
+  simp only [prefixEntropy, Real.negMulLog, neg_mul, sum_neg_distrib]
+  exact neg_le_neg hsum
+
+/-- The collision entropy rate bounds the Shannon entropy rate from below. -/
+theorem h₂_le_h : S.h₂ ≤ S.h := by
+  refine le_of_tendsto_of_tendsto' S.tendsto_collisionEntropy_div
+    S.tendsto_prefixEntropy_div fun n => ?_
+  exact div_le_div_of_nonneg_right (S.collisionEntropy_le_prefixEntropy n) (Nat.cast_nonneg n)
+
+theorem chi_eq_neg_log_r : S.chi = -Real.log S.r := by
+  have ha : (S.a : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.zero_lt_of_lt S.one_lt_a).ne'
+  have hb : (S.b : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.zero_lt_of_lt S.a_lt_b).ne'
+  simp only [chi, r, Real.log_div ha hb, Real.log_div hb ha]
+  ring
+
+/-- The strict rate comparison in §8.1 eventually absorbs any fixed gap length. -/
+theorem eventually_collisionProbability_lt_r_pow_add (hh : S.chi < S.h₂) (g : ℕ) :
+    ∀ᶠ n in atTop, S.collisionProbability n < S.r ^ (n + g) := by
+  let ε := (S.h₂ - S.chi) / 2
+  have hε : 0 < ε := by dsimp [ε]; linarith
+  have hε' : S.chi + ε < S.h₂ := by dsimp [ε]; linarith
+  have he := S.tendsto_collisionEntropy_div.eventually (lt_mem_nhds hε')
+  obtain ⟨M, hM⟩ := exists_nat_gt (S.chi * g / ε)
+  have hM' : S.chi * g < (M : ℝ) * ε := (div_lt_iff₀ hε).mp hM
+  filter_upwards [he, eventually_ge_atTop (max M 1)] with n hn hnM
+  have hnpos : 0 < (n : ℝ) :=
+    Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one ((le_max_right M 1).trans hnM))
+  have hmul : (S.chi + ε) * n < -Real.log (S.collisionProbability n) :=
+    (lt_div_iff₀ hnpos).mp hn
+  have hext : S.chi * g < (n : ℝ) * ε :=
+    hM'.trans_le (mul_le_mul_of_nonneg_right
+      (Nat.cast_le.mpr ((le_max_left M 1).trans hnM)) hε.le)
+  apply (Real.log_lt_log_iff (S.collisionProbability_pos n) (pow_pos S.r_pos _)).mp
+  have hlog : Real.log S.r = -S.chi := by rw [S.chi_eq_neg_log_r, neg_neg]
+  rw [Real.log_pow, hlog, Nat.cast_add]
+  linarith
 
 end System
 end
