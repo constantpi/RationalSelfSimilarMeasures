@@ -1,5 +1,6 @@
 import RationalSelfSimilarMeasures.FiberBound
 import RationalSelfSimilarMeasures.Mixture
+import RationalSelfSimilarMeasures.Necessary
 import RationalSelfSimilarMeasures.PrefixLaw
 import RationalSelfSimilarMeasures.Recurrence
 import RationalSelfSimilarMeasures.ShiftAverage

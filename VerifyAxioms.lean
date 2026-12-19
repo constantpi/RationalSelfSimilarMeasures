@@ -2,11 +2,21 @@ import RationalSelfSimilarMeasures
 
 open RationalSelfSimilarMeasures
 
+#print axioms System.chi_lt_h_of_absolutelyContinuous
+#print axioms System.law_singular_of_h_eq_chi
+#print axioms System.law_pure_type
+#print axioms System.prefixEntropy_sub_posteriorEntropy
+#print axioms System.prefixWord_mutualInformation_eq
+#print axioms System.prefixResidue_entropy_le_rate
+#print axioms System.critical_prefix_separation
+#print axioms System.prefixSupport_card_matrix
 #print axioms System.hasDensity_iff_absolutelyContinuous
 #print axioms System.prefixMass_eq_probability
 #print axioms System.tendsto_prefixEntropy_div
 #print axioms System.tendsto_collisionEntropy_div
 #print axioms System.exists_boundedConcatenationFibers
+#print axioms System.boundedConcatenationFibers_of_integral_scores
+#print axioms System.entropy_rate_bounds
 #print axioms System.exists_entropy_rate_bounds
 #print axioms System.h₂_le_h
 #print axioms System.eventually_collisionProbability_lt_r_pow_add

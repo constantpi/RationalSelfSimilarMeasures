@@ -1,8 +1,14 @@
 import RationalSelfSimilarMeasures
 
-open RationalSelfSimilarMeasures
+open MeasureTheory RationalSelfSimilarMeasures
 
--- Main target (62) and its two directions (6), (38a).
+-- Section 3. The comparison uses chi = log (b/a) and h = lim H(S_n)/n.
+#check (System.chi_lt_h_of_absolutelyContinuous :
+  ∀ S : System, S.law ≪ volume → S.chi < S.h)
+#check (System.law_singular_of_h_eq_chi :
+  ∀ S : System, S.h = S.chi → S.law ⟂ₘ volume)
+
+-- The remaining equivalence target and its two directions.
 #print EntropyDensityEquivalence
 #print StrictNecessity
 #print ShannonEntropySufficiency
