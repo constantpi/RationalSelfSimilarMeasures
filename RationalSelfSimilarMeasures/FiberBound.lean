@@ -14,11 +14,12 @@ noncomputable section
 
 variable (S : System)
 
-private def scale : ℕ := ∏ q ∈ S.scores, q.den
+/-- Common denominator of the rational scores. -/
+def scale : ℕ := ∏ q ∈ S.scores, q.den
 
-private theorem scale_pos : 0 < S.scale := Finset.prod_pos fun q _ => q.den_pos
+theorem scale_pos : 0 < S.scale := Finset.prod_pos fun q _ => q.den_pos
 
-private theorem scaled_digit (q : S.scores) : ∃ z : ℤ, (S.scale : ℚ) * (q : ℚ) = z := by
+theorem scaled_digit (q : S.scores) : ∃ z : ℤ, (S.scale : ℚ) * (q : ℚ) = z := by
   obtain ⟨k, hk⟩ := dvd_prod_of_mem Rat.den q.property
   have hd : (↑((q : ℚ).den) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (q : ℚ).den_ne_zero
   refine ⟨(q : ℚ).num * k, ?_⟩
@@ -44,9 +45,10 @@ private theorem scaled_prefix {n : ℕ} {x : ℝ} (hx : x ∈ S.prefixValues n) 
   rw [← hj, r]
   ring
 
-private def prefixBound : ℝ := (∑ q ∈ S.scores, |(q : ℝ)|) / (1 - S.r)
+/-- Uniform bound on the absolute values of all partial sums. -/
+def prefixBound : ℝ := (∑ q ∈ S.scores, |(q : ℝ)|) / (1 - S.r)
 
-private theorem prefix_abs_le {n : ℕ} {x : ℝ} (hx : x ∈ S.prefixValues n) :
+theorem prefix_abs_le {n : ℕ} {x : ℝ} (hx : x ∈ S.prefixValues n) :
     |x| ≤ S.prefixBound := by
   obtain ⟨word, _, rfl⟩ := mem_image.mp hx
   let B := ∑ q ∈ S.scores, |(q : ℝ)|
@@ -67,7 +69,7 @@ private theorem prefix_abs_le {n : ℕ} {x : ℝ} (hx : x ∈ S.prefixValues n) 
       rw [div_eq_mul_inv, mul_comm B]
       exact mul_le_mul_of_nonneg_right hgeom (sum_nonneg fun q _ => abs_nonneg (q : ℝ))
 
-private theorem scaled_tail_difference {n m : ℕ} {xy uv : ℝ × ℝ}
+theorem scaled_tail_difference {n m : ℕ} {xy uv : ℝ × ℝ}
     (hxy : xy ∈ S.prefixValues n ×ˢ S.prefixValues m)
     (huv : uv ∈ S.prefixValues n ×ˢ S.prefixValues m)
     (he : S.combine n xy = S.combine n uv) :
@@ -106,41 +108,40 @@ private theorem scaled_tail_difference {n m : ℕ} {xy uv : ℝ × ℝ}
   rw [mul_sub, Int.cast_neg]
   linarith
 
-/-- A uniform bound on concatenation fibers for every finite rational scoring
-system. The proof clears all score denominators using one common integer. -/
-theorem exists_boundedConcatenationFibers :
-    ∃ C : ℕ, 0 < C ∧ S.BoundedConcatenationFibers C := by
-  obtain ⟨B, hB⟩ := exists_nat_gt (2 * (S.scale : ℝ) * S.prefixBound)
-  refine ⟨2 * B + 1, by omega, ?_⟩
+/-- Count the possible suffix values from the least suffix in a fiber.
+Their scaled differences are nonnegative integers bounded by the scaled interval width. -/
+theorem boundedConcatenationFibers_of_interval {l u : ℝ} (hlu : l ≤ u)
+    (hvalues : ∀ m t, t ∈ S.prefixValues m → t ∈ Set.Icc l u) :
+    S.BoundedConcatenationFibers (⌊(S.scale : ℝ) * (u - l)⌋₊ + 1) := by
   intro n m z
   let I := ((S.prefixValues n) ×ˢ (S.prefixValues m)).filter (fun xy => S.combine n xy = z)
-  change I.card ≤ 2 * B + 1
+  let B : ℕ := ⌊(S.scale : ℝ) * (u - l)⌋₊
+  change I.card ≤ B + 1
   by_cases hI : I.Nonempty
-  · obtain ⟨uv, huv⟩ := hI
+  · obtain ⟨uv, huv, hmin⟩ := I.exists_min_image Prod.snd hI
     let f (xy : ℝ × ℝ) : ℤ := ⌊(S.scale : ℝ) * (xy.2 - uv.2)⌋
     have hf (xy) (hxy : xy ∈ I) : (f xy : ℝ) = (S.scale : ℝ) * (xy.2 - uv.2) := by
       obtain ⟨k, hk⟩ := S.scaled_tail_difference (mem_filter.mp hxy).1 (mem_filter.mp huv).1
         ((mem_filter.mp hxy).2.trans (mem_filter.mp huv).2.symm)
       rw [hk]
       simp [f, hk]
-    have hc : (Icc (-(B : ℤ)) (B : ℤ)).card = 2 * B + 1 := by
+    have hc : (Icc (0 : ℤ) (B : ℤ)).card = B + 1 := by
       rw [Int.card_Icc]
       omega
     rw [← hc]
     apply card_le_card_of_injOn f
     · intro xy hxy
-      have hxy' := (mem_product.mp (mem_filter.mp hxy).1).2
-      have huv' := (mem_product.mp (mem_filter.mp huv).1).2
-      have habs : |(f xy : ℝ)| ≤ 2 * (S.scale : ℝ) * S.prefixBound := by
-        rw [hf _ hxy, abs_mul, abs_of_pos (Nat.cast_pos.mpr S.scale_pos)]
-        have hd := (abs_sub xy.2 uv.2).trans
-          (add_le_add (S.prefix_abs_le hxy') (S.prefix_abs_le huv'))
-        calc
-          _ ≤ (S.scale : ℝ) * (S.prefixBound + S.prefixBound) :=
-            mul_le_mul_of_nonneg_left hd (Nat.cast_nonneg _)
-          _ = _ := by ring
-      obtain ⟨hl, hr⟩ := abs_le.mp (habs.trans hB.le)
-      exact mem_Icc.mpr ⟨by exact_mod_cast hl, by exact_mod_cast hr⟩
+      have hxy' := hvalues m xy.2 (mem_product.mp (mem_filter.mp hxy).1).2
+      have huv' := hvalues m uv.2 (mem_product.mp (mem_filter.mp huv).1).2
+      have hleft : (0 : ℝ) ≤ (S.scale : ℝ) * (xy.2 - uv.2) :=
+        mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr (hmin xy hxy))
+      have hright : (S.scale : ℝ) * (xy.2 - uv.2) ≤ (S.scale : ℝ) * (u - l) :=
+        mul_le_mul_of_nonneg_left (sub_le_sub hxy'.2 huv'.1) (Nat.cast_nonneg _)
+      refine mem_Icc.mpr ⟨Int.floor_nonneg.mpr hleft, ?_⟩
+      change ⌊(S.scale : ℝ) * (xy.2 - uv.2)⌋ ≤ (B : ℤ)
+      rw [show (B : ℤ) = ⌊(S.scale : ℝ) * (u - l)⌋ from
+        Int.natCast_floor_eq_floor (mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr hlu))]
+      exact Int.floor_mono hright
     · intro xy hxy st hst he
       have hsame : (S.scale : ℝ) * (xy.2 - uv.2) = (S.scale : ℝ) * (st.2 - uv.2) := by
         rw [← hf _ hxy, ← hf _ hst, he]
@@ -152,6 +153,46 @@ theorem exists_boundedConcatenationFibers :
         rwa [hsnd, add_left_inj] at he'
       exact Prod.ext hfst hsnd
   · simp [not_nonempty_iff_eq_empty.mp hI]
+
+/-- A uniform bound on concatenation fibers for every finite rational scoring system. -/
+theorem exists_boundedConcatenationFibers :
+    ∃ C : ℕ, 0 < C ∧ S.BoundedConcatenationFibers C := by
+  have hB : 0 ≤ S.prefixBound := div_nonneg (sum_nonneg fun _ _ => abs_nonneg _)
+    (sub_nonneg.mpr S.r_lt_one.le)
+  refine ⟨_, Nat.succ_pos _, S.boundedConcatenationFibers_of_interval
+    (neg_nonpos.mpr hB |>.trans hB) ?_⟩
+  exact fun _ _ ht => abs_le.mp (S.prefix_abs_le ht)
+
+/-- The original bound `⌊d/(1-r)⌋+1` for an alphabet of integers in `[0,d]`. -/
+theorem boundedConcatenationFibers_of_integral_scores {d : ℝ} (hd : 0 ≤ d)
+    (hscore : ∀ q ∈ S.scores, 0 ≤ (q : ℝ) ∧ (q : ℝ) ≤ d)
+    (hint : ∀ q ∈ S.scores, ∃ k : ℤ, q = (k : ℚ)) :
+    S.BoundedConcatenationFibers (⌊d / (1 - S.r)⌋₊ + 1) := by
+  have hscale : S.scale = 1 := by
+    apply prod_eq_one
+    intro q hq
+    obtain ⟨k, rfl⟩ := hint q hq
+    exact Rat.den_intCast k
+  have hdiv : 0 ≤ d / (1 - S.r) := div_nonneg hd (sub_nonneg.mpr S.r_lt_one.le)
+  have hh := S.boundedConcatenationFibers_of_interval hdiv
+    (show ∀ n x, x ∈ S.prefixValues n → x ∈ Set.Icc 0 (d / (1 - S.r)) from by
+      intro n x hx
+      obtain ⟨word, _, rfl⟩ := mem_image.mp hx
+      have hscore' (j : Fin n) := hscore (word j) (word j).property
+      constructor
+      · exact sum_nonneg fun j _ => mul_nonneg (pow_nonneg S.r_pos.le _) (hscore' j).1
+      · unfold prefixSum
+        calc
+          _ ≤ ∑ j : Fin n, S.r ^ j.val * d := sum_le_sum fun j _ =>
+            mul_le_mul_of_nonneg_left (hscore' j).2 (pow_nonneg S.r_pos.le _)
+          _ ≤ _ := by
+            rw [← sum_mul, Fin.sum_univ_eq_sum_range]
+            have hgeo := (summable_geometric_of_lt_one S.r_pos.le S.r_lt_one).sum_le_tsum
+              (range n) (fun (j : ℕ) _ => pow_nonneg S.r_pos.le j)
+            rw [tsum_geometric_of_lt_one S.r_pos.le S.r_lt_one] at hgeo
+            rw [div_eq_mul_inv, mul_comm d]
+            exact mul_le_mul_of_nonneg_right hgeo hd)
+  simpa [hscale] using hh
 
 private theorem rate_ge_of_almost_superadditive {u : ℕ → ℝ} {d L : ℝ}
     (hu : ∀ n m, u n + u m - d ≤ u (n + m))
@@ -168,16 +209,13 @@ private theorem rate_ge_of_almost_superadditive {u : ℕ → ℝ} {d L : ℝ}
   have hp := (le_div_iff₀ hnR).mp hlo
   linarith
 
-/-- The rate bounds of (1) and §5 with a uniform
-fiber bound `C`. The bound obtained here also applies to non-normalized
-rational alphabets. -/
-theorem exists_entropy_rate_bounds :
-    ∃ C : ℕ, 0 < C ∧ ∀ n : ℕ, 0 < n →
-      (S.prefixEntropy n - Real.log C) / n ≤ S.h ∧ S.h ≤ S.prefixEntropy n / n ∧
+/-- The rate bounds of (1) and §5 for any uniform concatenation fiber bound. -/
+theorem entropy_rate_bounds {C : ℕ} (hC : 0 < C) (hF : S.BoundedConcatenationFibers C)
+    {n : ℕ} (hn : 0 < n) :
+    (S.prefixEntropy n - Real.log C) / n ≤ S.h ∧ S.h ≤ S.prefixEntropy n / n ∧
       (-Real.log (S.collisionProbability n) - Real.log C) / n ≤ S.h₂ ∧
         S.h₂ ≤ -Real.log (S.collisionProbability n) / n := by
-  obtain ⟨C, hC, hF⟩ := S.exists_boundedConcatenationFibers
-  refine ⟨C, hC, fun n hn => ⟨?_, ?_, ?_, ?_⟩⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · exact rate_ge_of_almost_superadditive (S.prefixEntropy_add_lower hF)
       S.tendsto_prefixEntropy_div hn
   · unfold h
@@ -197,6 +235,15 @@ theorem exists_entropy_rate_bounds :
     exact csInf_le
       (S.tendsto_collisionEntropy_div.bddBelow_range.mono (Set.image_subset_range _ _))
       ⟨n, hn, rfl⟩
+
+/-- Both rate bounds apply to every finite rational scoring alphabet. -/
+theorem exists_entropy_rate_bounds :
+    ∃ C : ℕ, 0 < C ∧ ∀ n : ℕ, 0 < n →
+      (S.prefixEntropy n - Real.log C) / n ≤ S.h ∧ S.h ≤ S.prefixEntropy n / n ∧
+      (-Real.log (S.collisionProbability n) - Real.log C) / n ≤ S.h₂ ∧
+        S.h₂ ≤ -Real.log (S.collisionProbability n) / n := by
+  obtain ⟨C, hC, hF⟩ := S.exists_boundedConcatenationFibers
+  exact ⟨C, hC, fun _ hn => S.entropy_rate_bounds hC hF hn⟩
 
 end
 end RationalSelfSimilarMeasures.System

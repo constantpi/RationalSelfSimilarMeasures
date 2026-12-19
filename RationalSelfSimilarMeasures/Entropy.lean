@@ -129,6 +129,35 @@ theorem prefixMass_le_one {n : ℕ} {x : ℝ} (hx : x ∈ S.prefixValues n) :
   rw [← S.sum_prefixMass n]
   exact single_le_sum (fun y _ => S.prefixMass_nonneg n y) hx
 
+/-- Values of positive mass in the finite prefix law. -/
+def prefixSupport (n : ℕ) : Finset ℝ :=
+  (S.prefixValues n).filter fun x => 0 < S.prefixMass n x
+
+theorem sum_mass_support (n : ℕ) : ∑ x ∈ S.prefixSupport n, S.prefixMass n x = 1 := by
+  classical
+  unfold prefixSupport
+  rw [sum_filter, ← S.sum_prefixMass n]
+  refine sum_congr rfl fun x _ => ?_
+  by_cases hh : 0 < S.prefixMass n x
+  · simp [hh]
+  · simp [le_antisymm (le_of_not_gt hh) (S.prefixMass_nonneg n x)]
+
+theorem prefixEntropy_eq_sum_support (n : ℕ) :
+    S.prefixEntropy n = ∑ x ∈ S.prefixSupport n, Real.negMulLog (S.prefixMass n x) := by
+  classical
+  unfold prefixEntropy prefixSupport
+  rw [sum_filter]
+  refine sum_congr rfl fun x _ => ?_
+  by_cases hh : 0 < S.prefixMass n x
+  · simp [hh]
+  · simp [le_antisymm (le_of_not_gt hh) (S.prefixMass_nonneg n x)]
+
+theorem prefixEntropy_le_log_card_support (n : ℕ) :
+    S.prefixEntropy n ≤ Real.log (S.prefixSupport n).card := by
+  rw [S.prefixEntropy_eq_sum_support]
+  simpa [S.sum_mass_support] using entropy_sum_le_of_card_le (S.prefixSupport n)
+    (S.prefixMass n) (fun x _ => S.prefixMass_nonneg n x) (C := (S.prefixSupport n).card) le_rfl
+
 theorem prefixEntropy_nonneg (n : ℕ) : 0 ≤ S.prefixEntropy n :=
   sum_nonneg fun x hx => Real.negMulLog_nonneg (S.prefixMass_nonneg n x)
     (S.prefixMass_le_one hx)
@@ -145,7 +174,7 @@ theorem wordWeight_append {n m : ℕ} (u : Fin n → S.scores) (v : Fin m → S.
 /-- Combining two consecutive partial sums into one value. -/
 def combine (n : ℕ) (xy : ℝ × ℝ) : ℝ := xy.1 + S.r ^ n * xy.2
 
-private theorem prefixValues_add (n m : ℕ) :
+theorem prefixValues_add (n m : ℕ) :
     S.prefixValues (n + m) = ((S.prefixValues n) ×ˢ (S.prefixValues m)).image (S.combine n) := by
   ext z
   simp only [prefixValues, mem_image, mem_univ, true_and, mem_product, Prod.exists]
@@ -156,7 +185,7 @@ private theorem prefixValues_add (n m : ℕ) :
   · rintro ⟨x, y, ⟨⟨u, rfl⟩, ⟨v, rfl⟩⟩, rfl⟩
     exact ⟨Fin.append u v, S.prefixSum_append u v⟩
 
-private theorem prefixMass_add (n m : ℕ) (z : ℝ) :
+theorem prefixMass_add (n m : ℕ) (z : ℝ) :
     S.prefixMass (n + m) z =
       ∑ xy ∈ ((S.prefixValues n) ×ˢ (S.prefixValues m)).filter (fun xy => S.combine n xy = z),
         S.prefixMass n xy.1 * S.prefixMass m xy.2 := by
