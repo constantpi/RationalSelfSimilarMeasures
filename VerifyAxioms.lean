@@ -1,0 +1,22 @@
+import RationalSelfSimilarMeasures
+
+open RationalSelfSimilarMeasures
+
+#print axioms System.hasDensity_iff_absolutelyContinuous
+#print axioms System.prefixMass_eq_probability
+#print axioms System.tendsto_prefixEntropy_div
+#print axioms System.tendsto_collisionEntropy_div
+#print axioms System.exists_boundedConcatenationFibers
+#print axioms System.exists_entropy_rate_bounds
+#print axioms System.h₂_le_h
+#print axioms System.eventually_collisionProbability_lt_r_pow_add
+#print axioms integral_sub_eq_zero_of_identDistrib
+#print axioms prefix_residue_of_equal_sums
+#print axioms no_matrix_power_counts_at_noninteger_base
+#print axioms blockSum_exponential_separation
+#print axioms shift_average_le
+#print axioms bad_window_fraction_le_variance
+#print axioms window_variance_telescope
+#print axioms log_exp_moment_le
+#print axioms ae_summable_of_expected_rpow
+#print axioms absolutelyContinuous_bind
