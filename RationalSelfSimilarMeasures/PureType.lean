@@ -110,6 +110,23 @@ private theorem charFun_prefix_mixture (ν : Measure ℝ) [IsFiniteMeasure ν] (
     apply Integrable.of_bound (C := 1) (by fun_prop)
     exact ae_of_all _ fun x => by simp [Complex.norm_exp]
 
+/-- The characteristic function of a single score, using Mathlib's
+frequency convention. -/
+def digitChar (t : ℝ) : ℂ := S.prefixChar 1 t
+
+theorem continuous_digitChar : Continuous S.digitChar := by
+  unfold digitChar prefixChar
+  fun_prop
+
+theorem norm_digitChar_le_one (t : ℝ) : ‖S.digitChar t‖ ≤ 1 :=
+  S.norm_prefixChar_le 1 t
+
+/-- The characteristic-function form of the first-digit self-similarity. -/
+theorem charFun_law_eq_digitChar_mul (t : ℝ) :
+    charFun S.law t = S.digitChar t * charFun S.law (S.r * t) := by
+  simpa only [pow_one, digitChar] using S.charFun_prefix_mixture S.law 1 t
+    (S.law_eq_prefix_mixture 1)
+
 private theorem eq_of_prefix_mixtures {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (hμ : ∀ n, μ = ∑ s ∈ S.prefixValues n,
       ENNReal.ofReal (S.prefixMass n s) • S.affinePart n s μ)

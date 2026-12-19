@@ -30,3 +30,22 @@ open RationalSelfSimilarMeasures
 #print axioms log_exp_moment_le
 #print axioms ae_summable_of_expected_rpow
 #print axioms absolutelyContinuous_bind
+
+-- Sections 6–8
+#print axioms RoundedOrbit.error_sum_identity
+#print axioms RoundedOrbit.pow_dvd_of_no_events
+#print axioms sparse_orbit_relation_trivial
+#print axioms RoundedOrbit.eventCount_eventually_ge_mul_log
+#print axioms RoundedOrbit.candidateWidth_eq_of_past_eq
+#print axioms RoundedOrbit.candidate_card_le
+#print axioms massEntropy_le_crossEntropy
+#print axioms RoundedOrbit.sum_abs_residual_le
+#print axioms RoundedOrbit.exists_shifted_residuals
+#print axioms RoundedOrbit.eventCount_le_cost_add_one
+#print axioms log_sum_exp_eq_entropy_sub_cost
+#print axioms polynomial_bound_of_cell_entropy
+#print axioms singlePotentialSummability_of_eventCount_and_cell_entropy
+#print axioms System.prefixDifferenceMass_le_collisionProbability
+#print axioms System.prefixDifferenceMass_zero
+#print axioms prod_le_exp_maskCost
+#print axioms System.hasSquareIntegrableDensity_of_maskedDigitSummability
