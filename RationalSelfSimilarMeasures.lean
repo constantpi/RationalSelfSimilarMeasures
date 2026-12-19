@@ -1,5 +1,6 @@
 import RationalSelfSimilarMeasures.CollisionMaskMass
 import RationalSelfSimilarMeasures.FiberBound
+import RationalSelfSimilarMeasures.GaussianGrowth
 import RationalSelfSimilarMeasures.MaskedFourier
 import RationalSelfSimilarMeasures.Mixture
 import RationalSelfSimilarMeasures.Necessary

@@ -49,3 +49,7 @@ open RationalSelfSimilarMeasures
 #print axioms System.prefixDifferenceMass_zero
 #print axioms prod_le_exp_maskCost
 #print axioms System.hasSquareIntegrableDensity_of_maskedDigitSummability
+#print axioms integral_le_gaussian_frequency_moment
+#print axioms gaussian_moment_le_of_smallBall
+#print axioms scaled_smallBall_of_coupling
+#print axioms singlePotentialGrowth_of_smallBall_comparison
