@@ -1,6 +1,6 @@
 # Lean 4 形式化の進捗
 
-[MainStatements.lean](MainStatements.lean) の先頭で、第3節の二つの結論を正確な型で確認できる。`System.chi_lt_h_of_absolutelyContinuous` は (6) を、`System.law_singular_of_h_eq_chi` は臨界値での特異性を証明する。(62) の十分方向は残っている。
+[MainStatements.lean](MainStatements.lean) の先頭で、第3節の二つの結論および第5–8節の結論を正確な型で確認できる。`System.chi_lt_h_of_absolutelyContinuous` は (6) を、`System.law_singular_of_h_eq_chi` は臨界値での特異性を、`collisionEntropySufficiency_of_external` は (8) を証明する。また `bernoulliConvolution_hasSquareIntegrableDensity_of_rat` と `bernoulli_two_thirds_L2`（および絶対連続性の系）により、任意の有理数 \(r\in(1/2,1)\) および \(r=2/3\) の公平なベルヌーイ畳み込みの \(L^2\) 密度の存在を証明した。第13–15節（(62) の一般の十分方向）は残っている。
 
 `System` の入力は `1 < a < b`、`a.Coprime b`、有限個の有理得点、得点上の確率質量関数。重みの型 `PMF` は原資料の有理確率を含む。無限和の法則は可算独立積測度の押し出し。有限和では同じ値に落ちる単語の確率を先に合算し、その確率が同じ独立積測度の周辺分布であることを証明した。密度には可測な非負拡張実数値関数を使う。法則が確率測度なので、その密度の積分は 1 で、ほとんど至る所有限となる。
 
@@ -9,7 +9,7 @@
 | 範囲 | カーネル検証済み | 未証明の接続・評価 |
 | --- | --- | --- |
 | 第1節の純型性・第3節 | 自己相似分解と純型性、(1)–(6) の証明と臨界値での特異性。 | §3.6 の例と判定アルゴリズムは今回の対象外。 |
-| 第5–8節 | 衝突エントロピー率の評価、差分ブロックの最大質量、集約済みブロック値列の指数分離、丸め軌道の恒等式 (9)、補題6.1と式 (10)、候補位置の判定と個数、式 (11)–(12)、残差和 (13) と CRT シフト、エントロピー評価 (14)–(20)、(P) ⇒ (S)、§8.2 のガウス積分、§8.3 の密度への接続。 | 正のマスクの正規化・小球評価の適用、(P)、(8)。 |
+| 第5–8節 | 衝突エントロピー率の評価、差分ブロックの最大質量、集約済みブロック値列の指数分離、丸め軌道の恒等式 (9)、補題6.1と式 (10)、候補位置の判定と個数、式 (11)–(12)、残差和 (13) と CRT シフト、エントロピー評価 (14)–(20)、(P) ⇒ (S)、正のマスクの正規化と `Potential` 検証、差分ブロック最大質量 (21)、間引きブロック系の指数分離と Shmerkin 小球評価 (22)、結合・特性関数比較と (P)、(8) `CollisionEntropySufficiency`、公平なベルヌーイ畳み込み（任意の有理数 \(r\in(1/2,1)\) および \(r=2/3\) の \(L^2\) 密度・絶対連続性）。 | **完成**（外部引用定理3件を明示的引数として保持）。 |
 | 第13–15節 | シフト平均の修正版、通常窓の違反率の分散評価と相殺、有限 Gibbs 傾斜、期待値の級数からの概収束、可測な条件付き測度の混合による絶対連続性。 | (39)–(42)、通常窓の有限和評価と大区間への集計 (47)、ブロック分布の構成と (P′)、条件付きフーリエ積の評価 (58) および (38a)。 |
 
 第3.1節では任意の有理得点を一括で整数化し、ファイバーの濃度に一様上界 `C` を得た。`System.boundedConcatenationFibers_of_integral_scores` は、得点が整数で `[0,d]` に入る場合の `⌊d/(1-r)⌋+1` を与える。`System.entropy_rate_bounds` にこの定数を代入すると原資料の (1) になる。
@@ -44,11 +44,13 @@
 | §7.2 の平均評価 | `RoundedOrbit.exists_rounding_with_boundaryCount_le`、`volume_dyadic_tail_le` | 丸め境界を長さ `2η` 以下の区間で覆い、二次下界を使って有限分布に共通の丸めパラメータを選ぶ。最後の残差の費用は加法定数で処理する。右端から測った一つの位置について、尾部に含まれる位相の測度を `log₂(1+2τ)` で抑える。 |
 | §7.2 (20) | `RoundedOrbit.window_error_entropy_le`、`RoundedOrbit.floor_entropy_le_of_growth` | 過去で条件付けた (14) を二進区間に足す。区間数を対数で抑え、端点の残差は高々二重に数える。位相平均で尾部のエントロピーを、丸めパラメータの平均で境界費用を、二次下界で誤差数を制御する。任意の有限法則について通常の床関数のエントロピーを評価する。 |
 | §7.3 (S) | `singlePotentialClaim_of_subspace` | セル代表点の分布に (20) を適用し、Gibbs 重みで積分の多項式上界を得る。§6.1 から (10) を導き、費用の一様下界と追加指数で級数を収束させる。外部定理の引数は `External.SchlickeweiSubspaceTheorem` 一つ。 |
-| §8.1 | `System.prefixDifferenceMass_le_collisionProbability`、`System.prefixDifferenceMass_zero` | マスク混合の前の差分法則は、ゼロで最大点質量 \(Q_\ell\) を達成する。完全重複は有限和の値ごとに合算して扱う。混合後の (21)、正のマスクの正規化と二次下界、間引きブロック系の構成と Shmerkin の定理の適用が残る。 |
-| §8.2 | `scaled_smallBall_of_coupling`、`gaussian_moment_le_of_smallBall`、`singlePotentialGrowth_of_smallBall_comparison` | 有限和と極限の結合で小球評価を移し、殻分解でガウスモーメントを評価する。Mathlib のガウス関数のフーリエ変換で、中心に一様な (P) を得る。実際の間引き系の有限法則と Fourier 比較をこの定理に渡す箇所が残る。 |
-| §8.3 | `prod_le_exp_maskCost`、`System.hasSquareIntegrableDensity_of_maskedDigitSummability` | (S) を与えると、相加相乗平均、特性関数の自己相似式、周波数区間の総和から \(L^2\) 密度を得る。この接続の引用命題は `External.FiniteMeasureFourierCriterion`。 |
+| §8.1（正規化・マスク） | `System.affineScores_h₂`、`System.two_le_card_positiveScores`、`System.normDiffIntSet_gcd_eq_one`、`System.maskedDigitPotential_potential`、`System.charFun_maskedDiffPMF` | 正の確率を持つ得点の差を共通分母で整数化し、最大公約数で割って正規化した。`h₂ > χ` から正の確率得点が 2 個以上あることを導き、\(2\pi\lambda\) の周波数変換を施した `maskedDigitPotential` が `Potential` の全 5 条件を満たすことを証明した（二次下界は \(1-\cos(2\pi k t)=2\sin^2(\pi k t)\)、\(\gcd=1\) による非整数点での正値性、およびコンパクト性から直接導出）。 |
+| §8.1（(21)・(22)） | `System.prefixDifferenceMass_le_collisionProbability`、`System.prefixDifferenceMass_zero`、`System.diffBlockMass_zero`、`System.exists_gap_length_mask`、`System.diffBlock_uniformExponentialSeparation`、`System.diffBlock_smallBall` | \(\delta=0\) のブロック質量を `prefixDifferenceMass` に接続し、\(Q_\ell\) で抑えた。直径条件から隙間 \(g\) を選び、十分大きい \(\ell\ge 1\) で \(Q_\ell < r^{\ell+g}\)、有限個の連続性から十分小さい \(\delta\in(0,1)\) で (21) を得た。集約済みブロック値列に `blockSum_exponential_separation` を適用して `External.UniformExponentialSeparation` を証明し、`External.ShmerkinSmallBallBound` から任意の \(\alpha\in(0,1)\) に対する小球評価 (22) を導いた。 |
+| §8.2（(P)） | `System.abs_thinnedSeries_sub_partial_le`、`System.map_thinnedSeries_eq_seriesLaw`、`scaled_smallBall_of_coupling`、`gaussian_moment_le_of_smallBall`、`singlePotentialGrowth_of_smallBall_comparison`、`System.maskedDigitPotential_singlePotentialGrowth` | 同じ IID 差分桁空間上で間引き無限和と長さ \(m\) 部分和を結合し、無限和の押し出し測度が `External.seriesLaw` に一致することと尾部誤差 \(O(r^m)\) を証明した（\(m\) が \(\ell+g\) の倍数でない不完全ブロックを含む）。マスク積の単調性と特性関数の実数値・非負性から `singlePotentialGrowth_of_smallBall_comparison` に接続し、構成したポテンシャルに対する (P) を証明した。 |
+| §8.3（(8)） | `prod_le_exp_maskCost`、`System.hasSquareIntegrableDensity_of_maskedDigitSummability`、`HasSquareIntegrableDensity.absolutelyContinuous`、`collisionEntropySufficiency_of_external` | 構成したポテンシャルの `Potential` と (P) を `singlePotentialClaim_of_subspace` に渡して (S) を得て、`hasSquareIntegrableDensity_of_maskedDigitSummability` により `CollisionEntropySufficiency` を証明した。外部定理は `External.SchlickeweiSubspaceTheorem`、`External.ShmerkinSmallBallBound`、`External.FiniteMeasureFourierCriterion` の 3 引数のみ。 |
+| §8.4（ベルヌーイ畳み込み） | `bernoulliConvolution`、`bernoulliTwoThirds`、`fairBernoulliSystem_law`、`fairBernoulliSystem_prefixSum_injective`、`fairBernoulliSystem_collisionProbability`、`fairBernoulliSystem_h₂`、`fairBernoulliSystem_chi_lt_h₂`、`bernoulliConvolution_hasSquareIntegrableDensity_of_rat`、`bernoulli_two_thirds_L2`、`bernoulli_two_thirds_absolutelyContinuous` | \(\{0,1\}\) 上の一様分布の `System` が `bernoulliConvolution` と一致することを証明した。分母を払って \(b\) を法とする帰納法で `prefixSum` の単射性を示し、\(Q_n=2^{-n}\)、\(h_2=\log 2\) を計算した。任意の有理数 \(r\in(1/2,1)\) が既約分数 \(a/b\) で \(1<a<b<2a\) を満たすことから \(L^2\) 密度の存在を導き、特に \(r=2/3\) について `bernoulli_two_thirds_L2` と `bernoulli_two_thirds_absolutelyContinuous` を証明した。 |
 
-`SinglePotentialClaim` を証明済み。`CollisionEntropySufficiency` の証明は未完成。第13–15節の主張への依存は加えていない。§8.3 では Mathlib の特性関数の周波数規約を採用し、正の定数による周波数の拡大縮小を明示した。
+`SinglePotentialClaim`、`CollisionEntropySufficiency`、および第8.4節のベルヌーイ畳み込みの定理をすべて証明済み。第13–15節の主張への依存は加えていない。§8.3 では Mathlib の特性関数の周波数規約を採用し、正の定数 \(2\pi\lambda\) による周波数の拡大縮小を明示した。
 
 第6節の主定理はすべて証明済み。§6.1、(10)、(11)、(12) の引用定理の引数は `External.SchlickeweiSubspaceTheorem` 一つ。予測分布は実際の非零誤差を含む共通の有限整数範囲を使う。原資料の定義のうち `runStart`、`runCutoff`、`candidateWidth` の意味はそのまま。
 
@@ -83,4 +85,4 @@ lake env lean MainStatements.lean
 lake env lean VerifyAxioms.lean
 ```
 
-`VerifyAxioms.lean` は証明済みの段階ごとの主要定理に対し `#print axioms` を実行する。第7節の最終定理 `singlePotentialClaim_of_subspace` の出力は `propext`、`Classical.choice`、`Quot.sound`。部分空間定理は公理として登録せず、定理の明示的な引数にした。
+`VerifyAxioms.lean` は証明済みの段階ごとの主要定理に対し `#print axioms` を実行する。第7節の最終定理 `singlePotentialClaim_of_subspace`、第8.3節の `collisionEntropySufficiency_of_external`、および第8.4節の `bernoulliConvolution_hasSquareIntegrableDensity_of_rat`、`bernoulli_two_thirds_L2`、`bernoulli_two_thirds_absolutelyContinuous` の出力はいずれも Lean 標準の `propext`、`Classical.choice`、`Quot.sound` のみ。外部引用定理は公理として登録せず、最終定理の明示的な引数にした。

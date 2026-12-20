@@ -21,6 +21,11 @@ open MeasureTheory RationalSelfSimilarMeasures
 
 -- Additional targets (8), (S) and (47).
 #print CollisionEntropySufficiency
+#check (collisionEntropySufficiency_of_external :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.FiniteMeasureFourierCriterion →
+    CollisionEntropySufficiency)
 #check (singlePotentialClaim_of_subspace :
   External.SchlickeweiSubspaceTheorem → SinglePotentialClaim)
 #print SinglePotentialClaim
@@ -57,3 +62,43 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check singlePotentialSummability_of_eventCount_and_cell_entropy
 #check singlePotentialGrowth_of_smallBall_comparison
 #check System.hasSquareIntegrableDensity_of_maskedDigitSummability
+
+-- Section 8.1–8.3: mask normalization, thinned block system, (P), and (8).
+#check System.affineScores_h₂
+#check System.maskedDigitPotential_potential
+#check System.exists_gap_length_mask
+#check System.diffBlock_uniformExponentialSeparation
+#check System.diffBlock_smallBall
+#check System.maskedDigitPotential_singlePotentialGrowth
+#check HasSquareIntegrableDensity.absolutelyContinuous
+
+-- Section 8.4: fair Bernoulli convolutions for all rational r ∈ (1/2, 1) and r = 2/3.
+#check bernoulliConvolution
+#check bernoulliTwoThirds
+#check fairBernoulliSystem_law
+#check fairBernoulliSystem_prefixSum_injective
+#check fairBernoulliSystem_collisionProbability
+#check fairBernoulliSystem_h₂
+#check fairBernoulliSystem_chi_lt_h₂
+#check (bernoulliConvolution_hasSquareIntegrableDensity_of_rat :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.FiniteMeasureFourierCriterion →
+    ∀ {r : ℚ}, (1 / 2 : ℚ) < r → r < 1 →
+      HasSquareIntegrableDensity (bernoulliConvolution (r : ℝ)))
+#check (bernoulliConvolution_absolutelyContinuous_of_rat :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.FiniteMeasureFourierCriterion →
+    ∀ {r : ℚ}, (1 / 2 : ℚ) < r → r < 1 →
+      bernoulliConvolution (r : ℝ) ≪ volume)
+#check (bernoulli_two_thirds_L2 :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.FiniteMeasureFourierCriterion →
+    HasSquareIntegrableDensity bernoulliTwoThirds)
+#check (bernoulli_two_thirds_absolutelyContinuous :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.FiniteMeasureFourierCriterion →
+    bernoulliTwoThirds ≪ volume)
