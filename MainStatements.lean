@@ -31,6 +31,7 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check RoundedOrbit.eventCount_eventually_ge_mul_log
 #check RoundedOrbit.candidate_card_le
 #check RoundedOrbit.noncandidate_event_log_sum_le
+#check FinitePacking.sum_card_dyadic_pairs_le
 #check RoundedOrbit.noncandidateConditionalEntropy
 #check RoundedOrbit.noncandidate_conditional_entropy_le
 #check RoundedOrbit.historyCandidate_card_le

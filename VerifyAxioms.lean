@@ -45,6 +45,7 @@ open RationalSelfSimilarMeasures
 #print axioms RoundedOrbit.candidate_card_le
 #print axioms FinitePacking.packingNumber_antitone
 #print axioms FinitePacking.sum_card_le_of_multiscale_pairs
+#print axioms FinitePacking.sum_card_dyadic_pairs_le
 #print axioms RoundedOrbit.rebase_eventWindow
 #print axioms RoundedOrbit.noncandidate_event_log_sum_le
 #print axioms RoundedOrbit.sum_errorPrediction
