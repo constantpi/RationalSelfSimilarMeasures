@@ -8,10 +8,22 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check (System.law_singular_of_h_eq_chi :
   ∀ S : System, S.h = S.chi → S.law ⟂ₘ volume)
 
--- The remaining equivalence target and its two directions.
+-- The main equivalence target and its two directions.
 #print EntropyDensityEquivalence
 #print StrictNecessity
 #print ShannonEntropySufficiency
+#check (shannonEntropySufficiency_of_external :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.ShmerkinUsukiStoppedPathBound →
+    External.FiniteMeasureFourierCriterion →
+    ShannonEntropySufficiency)
+#check (entropyDensityEquivalence_of_external :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.ShmerkinUsukiStoppedPathBound →
+    External.FiniteMeasureFourierCriterion →
+    EntropyDensityEquivalence)
 
 -- Input, the series law, and the tested interpretation of the entropy rate.
 #check System
@@ -164,3 +176,63 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check RoundedOrbit.twoPotential_floor_condEntropy_le
 #check (twoPotentialClaim_of_subspace :
   External.SchlickeweiSubspaceTheorem → TwoPotentialClaim)
+
+-- Section 15.1: small positive moment series (58).
+#check twoPotentialBandIntegral
+#check twoPotential_orbitCost_eventually_ge_mul_log
+#check twoPotential_expected_bandIntegral_rpow_le
+#check twoPotential_moment_summable
+
+-- Section 15.2: score normalization, Rényi continuity (31), exception decay,
+-- block distributions, (59)–(60), and the p = 0 branch.
+#check System.exists_normalized_system
+#check System.renyiRate_bounds
+#check System.exceptionProb_tendsto_zero
+#check intDistPotential_potential
+#check System.exists_section15_parameters
+#check System.blockSystem_prefixSum_injective
+#check System.blockSystem_chi_lt_h₂_of_exceptionProb_zero
+#check System.condBlockMass_false_le
+#check System.condBlockMass_diff_gcd_eq_one
+#check System.exists_mask_param_eq60
+
+-- Section 15.3: admissible T-block bound (61), uniform exponential separation,
+-- Shmerkin–Usuki small-ball bound, and TwoPotentialGrowth (P′).
+#check worstSpectrum_ge_of_stoppedPath
+#check uniform_smallBall_of_stoppedPath
+#check System.tBlockDiffPMF_le_eq61
+#check System.tBlockDiff_uniformExponentialSeparation
+#check System.twoPotentialGrowth_of_stoppedPath
+
+-- Section 15.4 & final theorems: conditional Fourier product, mixture AC,
+-- ShannonEntropySufficiency (38a), and EntropyDensityEquivalence (62).
+#check System.absolutelyContinuous_of_blockSystem_ac
+#check System.measurable_condBlockSeriesLaw
+#check System.bind_condBlockSeriesLaw_eq
+#check System.charFun_condBlockSeriesLaw_step
+#check System.norm_charFun_condBlockSeriesLaw_sq_le
+#check System.absolutelyContinuous_of_twoPotential_branch
+#check (shannonEntropySufficiency_of_external :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.ShmerkinUsukiStoppedPathBound →
+    External.FiniteMeasureFourierCriterion →
+    ShannonEntropySufficiency)
+#check (entropyDensityEquivalence_of_external :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.ShmerkinUsukiStoppedPathBound →
+    External.FiniteMeasureFourierCriterion →
+    EntropyDensityEquivalence)
+#check (absolutelyContinuous_iff_chi_lt_h_of_external :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.ShmerkinUsukiStoppedPathBound →
+    External.FiniteMeasureFourierCriterion →
+    ∀ S : System, S.law ≪ volume ↔ S.chi < S.h)
+#check (singular_iff_h_le_chi_of_external :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.ShmerkinUsukiStoppedPathBound →
+    External.FiniteMeasureFourierCriterion →
+    ∀ S : System, S.law ⟂ₘ volume ↔ S.h ≤ S.chi)

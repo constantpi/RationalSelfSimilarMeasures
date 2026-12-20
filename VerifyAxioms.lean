@@ -167,3 +167,33 @@ open RationalSelfSimilarMeasures
 #print axioms RoundedOrbit.global_twoPotential_fixed_params_le
 #print axioms RoundedOrbit.twoPotential_floor_condEntropy_le
 #print axioms twoPotentialClaim_of_subspace
+
+-- Section 15 (equations (58)–(61), (P′), (38a), (62))
+#print axioms twoPotential_orbitCost_eventually_ge_mul_log
+#print axioms twoPotential_expected_bandIntegral_rpow_le
+#print axioms twoPotential_moment_summable
+#print axioms System.exists_normalized_system
+#print axioms System.renyiRate_bounds
+#print axioms System.exceptionProb_tendsto_zero
+#print axioms intDistPotential_potential
+#print axioms System.exists_section15_parameters
+#print axioms System.blockSystem_prefixSum_injective
+#print axioms System.blockSystem_chi_lt_h₂_of_exceptionProb_zero
+#print axioms System.condBlockMass_false_le
+#print axioms System.condBlockMass_diff_gcd_eq_one
+#print axioms System.exists_mask_param_eq60
+#print axioms worstSpectrum_ge_of_stoppedPath
+#print axioms uniform_smallBall_of_stoppedPath
+#print axioms System.tBlockDiffPMF_le_eq61
+#print axioms System.tBlockDiff_uniformExponentialSeparation
+#print axioms System.twoPotentialGrowth_of_stoppedPath
+#print axioms System.absolutelyContinuous_of_blockSystem_ac
+#print axioms System.measurable_condBlockSeriesLaw
+#print axioms System.bind_condBlockSeriesLaw_eq
+#print axioms System.charFun_condBlockSeriesLaw_step
+#print axioms System.norm_charFun_condBlockSeriesLaw_sq_le
+#print axioms System.absolutelyContinuous_of_twoPotential_branch
+#print axioms shannonEntropySufficiency_of_external
+#print axioms entropyDensityEquivalence_of_external
+#print axioms absolutelyContinuous_iff_chi_lt_h_of_external
+#print axioms singular_iff_h_le_chi_of_external
