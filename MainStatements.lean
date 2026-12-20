@@ -36,7 +36,8 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check RoundedOrbit.noncandidate_conditional_entropy_le
 #check RoundedOrbit.historyCandidate_card_le
 
--- Section 7.1, equations (15)–(19).
+-- Section 7.1, equations (14)–(19).
+#check RoundedOrbit.local_error_entropy_le
 #check RoundedOrbit.shifted_sum_entropy_lower
 #check RoundedOrbit.shifted_sum_entropy_le_of_growth
 #check RoundedOrbit.roundingDifference_entropy_le
