@@ -70,6 +70,10 @@ open RationalSelfSimilarMeasures
 #print axioms RoundedOrbit.local_error_entropy_le
 #print axioms RoundedOrbit.exists_rounding_with_boundaryCount_le
 #print axioms volume_dyadic_tail_le
+#print axioms exists_dyadicPhase_tail_sum_le
+#print axioms RoundedOrbit.window_error_entropy_le
+#print axioms RoundedOrbit.floor_entropy_le_of_growth
+#print axioms singlePotentialClaim_of_subspace
 #print axioms RoundedOrbit.mean_candidatePairs_le
 #print axioms RoundedOrbit.sum_condEntropy_digits_le
 #print axioms FiniteInformation.entropy_integer_word_le

@@ -21,7 +21,9 @@ open MeasureTheory RationalSelfSimilarMeasures
 
 -- Additional targets (8), (S) and (47).
 #print CollisionEntropySufficiency
-#check SinglePotentialClaim
+#check (singlePotentialClaim_of_subspace :
+  External.SchlickeweiSubspaceTheorem → SinglePotentialClaim)
+#print SinglePotentialClaim
 #check TwoPotentialClaim
 
 -- Section 6, including the three uniform conclusions and the history-based candidate test.
@@ -45,7 +47,9 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check RoundedOrbit.shifted_residual_interaction_le
 #check FiniteInformation.entropy_integer_word_le
 
--- Section 7.2, the rounding and dyadic phase averages.
+-- Section 7.2, equation (20) and the estimates used in its proof.
+#check RoundedOrbit.floor_entropy_le_of_growth
+#check RoundedOrbit.window_error_entropy_le
 #check RoundedOrbit.exists_rounding_with_boundaryCount_le
 #check volume_dyadic_tail_le
 
