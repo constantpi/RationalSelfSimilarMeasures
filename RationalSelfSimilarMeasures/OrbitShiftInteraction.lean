@@ -1,0 +1,163 @@
+import RationalSelfSimilarMeasures.ShiftedOverlap
+
+/-! The shift average for padded residuals, equation (17). -/
+
+open Finset
+open scoped Classical
+
+namespace RationalSelfSimilarMeasures.RoundedOrbit
+
+noncomputable section
+
+private def pastTime : ℕ ↪ ℤ :=
+  ⟨fun i => -((i + 1 : ℕ) : ℤ), by intro i j h; dsimp at h; omega⟩
+
+private def futureTime : ℕ ↪ ℤ :=
+  ⟨Int.ofNat, fun _ _ h => Int.ofNat.inj h⟩
+
+/-- The portion of the padded orbit that can be observed under shifts up to `ell`. -/
+def retainedTimes (ell m : ℕ) : Finset ℤ := Finset.Icc (-(ell : ℤ)) m
+
+private theorem retainedTimes_eq (ell m : ℕ) :
+    retainedTimes ell m = (range ell).map pastTime ∪ (range (m + 1)).map futureTime := by
+  ext i
+  simp only [retainedTimes, mem_Icc, mem_union, mem_map, mem_range]
+  change (-(ell : ℤ) ≤ i ∧ i ≤ (m : ℤ)) ↔
+    (∃ j : ℕ, j < ell ∧ -((j + 1 : ℕ) : ℤ) = i) ∨
+      (∃ j : ℕ, j < m + 1 ∧ (j : ℤ) = i)
+  constructor
+  · intro hi
+    by_cases hh : i < 0
+    · exact Or.inl ⟨(-i - 1).toNat, by omega, by omega⟩
+    · exact Or.inr ⟨i.toNat, by omega, by omega⟩
+  · rintro (⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) <;> omega
+
+/-- The finite backwards part of a padded orbit has uniformly bounded
+absolute residual mass. -/
+theorem sum_abs_extendedResidual_past_le {β α x : ℝ} (hβ : 1 < β)
+    (hα : 1 / 3 ≤ α ∧ α ≤ 2 / 3) (ell : ℕ) :
+    (∑ i ∈ range ell, |extendedResidual β α x (-((i + 1 : ℕ) : ℤ))|) ≤
+      (2 / 3 : ℝ) / (1 - β⁻¹) := by
+  have hβ₀ : 0 < β := zero_lt_one.trans hβ
+  have hq : 0 ≤ β⁻¹ := (inv_pos.mpr hβ₀).le
+  have hq₁ : β⁻¹ < 1 := inv_lt_one_of_one_lt₀ hβ
+  have hf (i : ℕ) :
+      |extendedResidual β α x (-((i + 1 : ℕ) : ℤ))| ≤ β⁻¹ ^ i * (2 / 3 : ℝ) := by
+    rw [extendedResidual, if_pos (by omega), zpow_neg, zpow_natCast, ← inv_pow, abs_mul,
+      abs_of_nonneg (pow_nonneg hq _), pow_succ]
+    exact mul_le_mul (by simpa only [mul_one] using
+      mul_le_mul_of_nonneg_left hq₁.le (pow_nonneg hq i)) (abs_residual_le hα 0)
+        (abs_nonneg _) (pow_nonneg hq i)
+  refine (sum_le_sum fun i _ => hf i).trans ?_
+  rw [← sum_mul, show (2 / 3 : ℝ) / (1 - β⁻¹) = (1 - β⁻¹)⁻¹ * (2 / 3) from div_eq_inv_mul ..]
+  apply mul_le_mul_of_nonneg_right _ (by norm_num)
+  rw [← tsum_geometric_of_lt_one hq hq₁]
+  exact (summable_geometric_of_lt_one hq hq₁).sum_le_tsum _ (fun i _ => pow_nonneg hq i)
+
+/-- Equation (13) with a finite backward geometric extension, uniformly in
+both the prefix length and the maximum shift. -/
+theorem sum_abs_extendedResidual_le {a b : ℕ} (ha : 0 < a) (hab : a < b)
+    {α x : ℝ} (hα : 1 / 3 ≤ α ∧ α ≤ 2 / 3) (ell m : ℕ) :
+    let β := (b : ℝ) / a
+    let C := ((2 / 3 : ℝ) * (a + b) / ((b : ℝ) - a)) + (2 / 3 : ℝ) / (1 - β⁻¹)
+    (∑ i ∈ retainedTimes ell m, |extendedResidual β α x i|) ≤
+      C * ((eventCount a b (rounded β α x) 0 m : ℝ) + 1) := by
+  dsimp only
+  let β := (b : ℝ) / a
+  have haR : 0 < (a : ℝ) := by exact_mod_cast ha
+  have hβ : 1 < β := (one_lt_div haR).mpr (by exact_mod_cast hab)
+  have hd : Disjoint ((range ell).map pastTime) ((range (m + 1)).map futureTime) := by
+    rw [disjoint_left]
+    intro i hp hf
+    obtain ⟨v, _, hv⟩ := mem_map.mp hp
+    obtain ⟨w, _, hw⟩ := mem_map.mp hf
+    change -((v + 1 : ℕ) : ℤ) = i at hv
+    change (w : ℤ) = i at hw
+    omega
+  rw [retainedTimes_eq, sum_union hd, sum_map, sum_map]
+  have hp := sum_abs_extendedResidual_past_le (x := x) hβ hα ell
+  have hf := sum_abs_residual_le (x := x) ha hab hα m
+  change (∑ i ∈ range ell, |extendedResidual β α x (-((i + 1 : ℕ) : ℤ))|) +
+    (∑ i ∈ range (m + 1), |extendedResidual β α x (i : ℤ)|) ≤ _
+  simp_rw [extendedResidual_nat]
+  change (∑ i ∈ range ell, |extendedResidual β α x (-((i + 1 : ℕ) : ℤ))|) +
+    (∑ i ∈ range (m + 1), |residual β α x i|) ≤ _
+  have hq : 0 ≤ (2 / 3 : ℝ) / (1 - β⁻¹) := by
+    have := inv_lt_one_of_one_lt₀ hβ
+    positivity
+  have hk : (0 : ℝ) ≤ (eventCount a b (rounded β α x) 0 m : ℝ) := Nat.cast_nonneg _
+  change (∑ i ∈ range (m + 1), |residual β α x i|) ≤ _ at hf
+  have h := mul_nonneg hq hk
+  change _ ≤ (((2 / 3 : ℝ) * (a + b) / ((b : ℝ) - a)) + (2 / 3 : ℝ) / (1 - β⁻¹)) *
+    ((eventCount a b (rounded β α x) 0 m : ℝ) + 1)
+  linarith only [hp, hf, h]
+
+/-- Equation (17) for any number of independent copies of a finite law. -/
+theorem shifted_residual_interaction_le {a b : ℕ} (ha : 0 < a) (hab : a < b)
+    {α : ℝ} (hα : 1 / 3 ≤ α ∧ α ≤ 2 / 3) {Ω : Type*}
+    (F : Finset Ω) (p : Ω → ℝ) (x : Ω → ℝ) (hp : ∀ w ∈ F, 0 ≤ p w)
+    (hp₁ : ∑ w ∈ F, p w = 1) (m ell M : ℕ) :
+    let β := (b : ℝ) / a
+    let C := ((2 / 3 : ℝ) * (a + b) / ((b : ℝ) - a)) + (2 / 3 : ℝ) / (1 - β⁻¹)
+    let k := ∑ w ∈ F, p w * (eventCount a b (rounded β α (x w)) 0 m : ℝ)
+    let S := F ×ˢ range (ell + 1)
+    let q := shiftSampleMass p ell
+    (∑ z ∈ Fintype.piFinset (fun _ : Fin M => S), FiniteInformation.productMass (fun _ => q) z *
+      ∑ j ∈ range (m + 1), pairInteraction univ (fun i =>
+        extendedResidual β α (x (z i).1) ((j : ℤ) - (z i).2))) ≤
+      (M : ℝ) * ((M : ℝ) - 1) / 2 * (C ^ 2 * (k + 1) ^ 2 / ((ell : ℝ) + 1)) := by
+  classical
+  dsimp only
+  let β := (b : ℝ) / a
+  let I := retainedTimes ell m
+  let D := (range (m + 1)).map futureTime
+  let A (w : Ω) (i : ℤ) := |extendedResidual β α (x w) i|
+  let C := ((2 / 3 : ℝ) * (a + b) / ((b : ℝ) - a)) + (2 / 3 : ℝ) / (1 - β⁻¹)
+  let k := ∑ w ∈ F, p w * (eventCount a b (rounded β α (x w)) 0 m : ℝ)
+  let S := F ×ˢ range (ell + 1)
+  let q := shiftSampleMass p ell
+  let P := Fintype.piFinset (fun _ : Fin M => S)
+  let Q : (Fin M → Ω × ℕ) → ℝ := FiniteInformation.productMass (fun _ => q)
+  have hP : P = (let _ : DecidableEq (Fin M) := shiftInteractionEq (Fin M)
+      Fintype.piFinset (fun _ : Fin M => S)) := by ext z; simp only [P, Fintype.mem_piFinset]
+  have h := sampled_shift_interaction_le (ι := Fin M) F p hp hp₁ D I A
+      (fun _ _ _ _ => abs_nonneg _) ell
+  simp only [Fintype.card_fin] at h
+  rw [← hP] at h
+  have heq (z : Fin M → Ω × ℕ) (hz : z ∈ P) :
+      (∑ j ∈ D, pairInteraction univ (fun i => shiftedWeight I (A (z i).1) (z i).2 j)) =
+        ∑ j ∈ range (m + 1), pairInteraction univ (fun i =>
+          extendedResidual β α (x (z i).1) ((j : ℤ) - (z i).2)) := by
+    rw [show D = (range (m + 1)).map futureTime from rfl, sum_map]
+    apply sum_congr rfl
+    intro j hj
+    have hi (i : Fin M) : (j : ℤ) - (z i).2 ∈ I := by
+      have hs := mem_range.mp (mem_product.mp (Fintype.mem_piFinset.mp hz i)).2
+      have hj' := mem_range.mp hj
+      exact mem_Icc.mpr ⟨by omega, by omega⟩
+    unfold pairInteraction
+    simp only [shiftedWeight, show ∀ i, futureTime j - (z i).2 ∈ I from hi, if_true, A, abs_abs]
+    rfl
+  have hA : (∑ w ∈ F, p w * ∑ j ∈ I, A w j) ≤ C * (k + 1) := by
+    calc
+      _ ≤ ∑ w ∈ F, p w * (C * (↑(eventCount a b (rounded β α (x w)) 0 m) + 1)) :=
+        sum_le_sum fun w hw => mul_le_mul_of_nonneg_left
+          (sum_abs_extendedResidual_le ha hab hα ell m) (hp w hw)
+      _ = _ := by
+        simp only [mul_left_comm (p _), ← mul_sum, mul_add, mul_one, sum_add_distrib, k]
+        rw [← sum_mul, hp₁, one_mul]
+  have hs : (∑ w ∈ F, p w * ∑ j ∈ I, A w j) ^ 2 ≤ C ^ 2 * (k + 1) ^ 2 := by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ (sum_nonneg fun w hw => mul_nonneg (hp w hw)
+      (sum_nonneg fun _ _ => abs_nonneg _)) hA _
+  have hcoef : 0 ≤ (M : ℝ) * ((M : ℝ) - 1) / 2 := by
+    cases M with
+    | zero => simp
+    | succ n => simp only [Nat.cast_succ, add_sub_cancel_right]; positivity
+  change (∑ z ∈ P, Q z * ∑ j ∈ range (m + 1), pairInteraction univ
+    (fun i => extendedResidual β α (x (z i).1) ((j : ℤ) - (z i).2))) ≤ _
+  rw [← sum_congr rfl (fun z hz => congrArg (Q z * ·) (heq z hz))]
+  exact h.trans (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hs (by positivity)) hcoef)
+
+end
+end RationalSelfSimilarMeasures.RoundedOrbit

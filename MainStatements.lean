@@ -36,6 +36,11 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check RoundedOrbit.noncandidate_conditional_entropy_le
 #check RoundedOrbit.historyCandidate_card_le
 
+-- Section 7.1, the cell entropy, shift interaction, and integer code estimates.
+#check RoundedOrbit.rounded_orbit_entropy_le_of_growth
+#check RoundedOrbit.shifted_residual_interaction_le
+#check FiniteInformation.entropy_integer_word_le
+
 -- Verified connections in §§7–8.
 #check singlePotentialSummability_of_eventCount_and_cell_entropy
 #check singlePotentialGrowth_of_smallBall_comparison

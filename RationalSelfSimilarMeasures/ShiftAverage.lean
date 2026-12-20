@@ -29,7 +29,8 @@ private theorem card_shiftsWithin (i j : ℤ) (t ell d : ℕ) :
   · intro s _ u _ h
     exact Int.ofNat.inj h
 
-private def shiftedOverlap (I J : Finset ℤ) (a b : ℤ → ℝ) (s t d : ℕ) : ℝ :=
+/-- Weighted overlap of two finite sequences after fixed shifts. -/
+def shiftedOverlap (I J : Finset ℤ) (a b : ℤ → ℝ) (s t d : ℕ) : ℝ :=
   ∑ i ∈ I, ∑ j ∈ J, if |i + (s : ℤ) - j - t| ≤ (d : ℤ) then a i * b j else 0
 
 /-- Averaging two independent uniform shifts in `{0,…,ell}` makes the expected
