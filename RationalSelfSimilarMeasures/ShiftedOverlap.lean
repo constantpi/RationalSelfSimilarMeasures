@@ -202,5 +202,48 @@ theorem sampled_shift_interaction_le {Ω ι : Type*} [Fintype ι]
     unfold C
     ring
 
+/-- Unpacking independent pairs into the vector of samples and the vector
+of shifts preserves the uniform weighted sum. -/
+theorem sum_shiftProduct_eq {Ω : Type*} (F : Finset Ω) (p : Ω → ℝ)
+    (ell M : ℕ) (f : (Fin M → Ω) → (Fin M → ℕ) → ℝ) :
+    (∑ w ∈ Fintype.piFinset (fun _ : Fin M => F ×ˢ range (ell + 1)),
+      FiniteInformation.productMass (fun _ => shiftSampleMass p ell) w *
+        f (fun i => (w i).1) (fun i => (w i).2)) =
+      (∑ s ∈ Fintype.piFinset (fun _ : Fin M => range (ell + 1)),
+        ∑ v ∈ Fintype.piFinset (fun _ : Fin M => F), FiniteInformation.productMass (fun _ => p) v *
+          f v s) / ((ell : ℝ) + 1) ^ M := by
+  classical
+  let A := Fintype.piFinset (fun _ : Fin M => F)
+  let B := Fintype.piFinset (fun _ : Fin M => range (ell + 1))
+  let P := Fintype.piFinset (fun _ : Fin M => F ×ˢ range (ell + 1))
+  let L := ((ell : ℝ) + 1) ^ M
+  let pack (z : (Fin M → ℕ) × (Fin M → Ω)) (i : Fin M) := (z.2 i, z.1 i)
+  let split (w : Fin M → Ω × ℕ) := (fun i => (w i).2, fun i => (w i).1)
+  change (∑ w ∈ P, FiniteInformation.productMass (fun _ => shiftSampleMass p ell) w *
+      f (fun i => (w i).1) (fun i => (w i).2)) =
+    (∑ s ∈ B, ∑ v ∈ A, FiniteInformation.productMass (fun _ => p) v * f v s) / L
+  simp only [sum_div]
+  rw [← show (∑ z ∈ B ×ˢ A, FiniteInformation.productMass (fun _ => p) z.2 * f z.2 z.1 / L) =
+      ∑ s ∈ B, ∑ v ∈ A, FiniteInformation.productMass (fun _ => p) v * f v s / L from
+    sum_product B A (fun z => FiniteInformation.productMass (fun _ => p) z.2 * f z.2 z.1 / L)]
+  refine sum_bij' (fun w _ => split w) (fun z _ => pack z) ?_ ?_ ?_ ?_ ?_
+  · intro w hw
+    rw [mem_product]
+    have hh := Fintype.mem_piFinset.mp hw
+    exact ⟨Fintype.mem_piFinset.mpr (fun i => (mem_product.mp (hh i)).2),
+      Fintype.mem_piFinset.mpr (fun i => (mem_product.mp (hh i)).1)⟩
+  · intro z hz
+    have hh := mem_product.mp hz
+    exact Fintype.mem_piFinset.mpr fun i =>
+      mem_product.mpr ⟨Fintype.mem_piFinset.mp hh.2 i, Fintype.mem_piFinset.mp hh.1 i⟩
+  · intro w _
+    funext i
+    exact Prod.eta _
+  · intro z _
+    rfl
+  · intro w _
+    simp only [FiniteInformation.productMass, shiftSampleMass, prod_div_distrib,
+      prod_const, card_univ, Fintype.card_fin, div_mul_eq_mul_div, split, L]
+
 end
 end RationalSelfSimilarMeasures

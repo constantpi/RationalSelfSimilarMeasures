@@ -92,6 +92,8 @@ theorem sum_abs_extendedResidual_le {a b : ℕ} (ha : 0 < a) (hab : a < b)
     ((eventCount a b (rounded β α x) 0 m : ℝ) + 1)
   linarith only [hp, hf, h]
 
+local instance (priority := high) orbitInteractionEq (M : ℕ) : DecidableEq (Fin M) := shiftInteractionEq (Fin M)
+
 /-- Equation (17) for any number of independent copies of a finite law. -/
 theorem shifted_residual_interaction_le {a b : ℕ} (ha : 0 < a) (hab : a < b)
     {α : ℝ} (hα : 1 / 3 ≤ α ∧ α ≤ 2 / 3) {Ω : Type*}
@@ -118,12 +120,9 @@ theorem shifted_residual_interaction_le {a b : ℕ} (ha : 0 < a) (hab : a < b)
   let q := shiftSampleMass p ell
   let P := Fintype.piFinset (fun _ : Fin M => S)
   let Q : (Fin M → Ω × ℕ) → ℝ := FiniteInformation.productMass (fun _ => q)
-  have hP : P = (let _ : DecidableEq (Fin M) := shiftInteractionEq (Fin M)
-      Fintype.piFinset (fun _ : Fin M => S)) := by ext z; simp only [P, Fintype.mem_piFinset]
   have h := sampled_shift_interaction_le (ι := Fin M) F p hp hp₁ D I A
       (fun _ _ _ _ => abs_nonneg _) ell
   simp only [Fintype.card_fin] at h
-  rw [← hP] at h
   have heq (z : Fin M → Ω × ℕ) (hz : z ∈ P) :
       (∑ j ∈ D, pairInteraction univ (fun i => shiftedWeight I (A (z i).1) (z i).2 j)) =
         ∑ j ∈ range (m + 1), pairInteraction univ (fun i =>
@@ -158,6 +157,66 @@ theorem shifted_residual_interaction_le {a b : ℕ} (ha : 0 < a) (hab : a < b)
     (fun i => extendedResidual β α (x (z i).1) ((j : ℤ) - (z i).2))) ≤ _
   rw [← sum_congr rfl (fun z hz => congrArg (Q z * ·) (heq z hz))]
   exact h.trans (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hs (by positivity)) hcoef)
+
+/-- A shift retains a subset of the original times and the finite backwards
+extension. It cannot increase the sum of a nonnegative cost on that union. -/
+theorem sum_extendedResidual_clip_le {β α x : ℝ} (f : ℝ → ℝ) (hf : ∀ t, 0 ≤ f t)
+    {ell s : ℕ} (hs : s ≤ ell) (n : ℕ) :
+    (∑ j ∈ range n, f (extendedResidual β α x ((j : ℤ) - s))) ≤
+      (∑ j ∈ range ell, f (extendedResidual β α x (-((j + 1 : ℕ) : ℤ)))) +
+        ∑ j ∈ range n, f (residual β α x j) := by
+  let shift : ℕ ↪ ℤ := ⟨fun j => (j : ℤ) - s, by intro i j h; dsimp at h; omega⟩
+  let B := (range ell).map pastTime
+  let A := (range n).map futureTime
+  have hsub : (range n).map shift ⊆ B ∪ A := by
+    intro t ht
+    obtain ⟨j, hj, rfl⟩ := mem_map.mp ht
+    have hj' := mem_range.mp hj
+    by_cases hjs : j < s
+    · exact mem_union_left _ (mem_map.mpr ⟨s - j - 1, mem_range.mpr (by omega),
+        show -((s - j - 1 + 1 : ℕ) : ℤ) = (j : ℤ) - s by omega⟩)
+    · exact mem_union_right _ (mem_map.mpr ⟨j - s, mem_range.mpr (by omega),
+        show ((j - s : ℕ) : ℤ) = (j : ℤ) - s by omega⟩)
+  have hd : Disjoint B A := by
+    rw [disjoint_left]
+    intro i hp ha
+    obtain ⟨v, _, hv⟩ := mem_map.mp hp
+    obtain ⟨w, _, hw⟩ := mem_map.mp ha
+    change -((v + 1 : ℕ) : ℤ) = i at hv
+    change (w : ℤ) = i at hw
+    omega
+  have h := sum_le_sum_of_subset_of_nonneg hsub
+    (f := fun t => f (extendedResidual β α x t)) (fun _ _ _ => hf _)
+  rw [sum_union hd] at h
+  simp only [B, A, sum_map] at h
+  change (∑ j ∈ range n, f (extendedResidual β α x ((j : ℤ) - s))) ≤
+      (∑ j ∈ range ell, f (extendedResidual β α x (-((j + 1 : ℕ) : ℤ)))) +
+        ∑ j ∈ range n, f (extendedResidual β α x (j : ℤ)) at h
+  simpa only [extendedResidual_nat] using h
+
+/-- All backwards residuals stay a uniform positive distance away from
+either rounding boundary. -/
+theorem not_nearBoundary_extendedResidual_past {β α η x : ℝ} (hβ : 1 < β)
+    (hα : 1 / 3 ≤ α ∧ α ≤ 2 / 3) (hη : η < (1 - β⁻¹) / 3) (j : ℕ) :
+    ¬ nearBoundary α η (extendedResidual β α x (-((j + 1 : ℕ) : ℤ))) := by
+  have hq := inv_pos.mpr (zero_lt_one.trans hβ)
+  have hq₁ : β⁻¹ < 1 := inv_lt_one_of_one_lt₀ hβ
+  have hdim : β⁻¹ ^ (j + 1) ≤ β⁻¹ := by
+    rw [pow_succ]
+    exact mul_le_of_le_one_left hq.le (pow_le_one₀ hq.le hq₁.le)
+  have h₁ := residual_bounds β α x 0
+  have h₂ : -(β⁻¹ * α) ≤ β⁻¹ ^ (j + 1) * residual β α x 0 := by
+    have hmul := mul_le_mul_of_nonneg_left h₁.1 (pow_nonneg hq.le (j + 1))
+    nlinarith only [hmul, mul_le_mul_of_nonneg_right hdim (show 0 ≤ α by linarith [hα.1])]
+  have h₃ : β⁻¹ ^ (j + 1) * residual β α x 0 ≤ β⁻¹ * (1 - α) :=
+    (mul_le_mul_of_nonneg_left h₁.2.le (pow_nonneg hq.le _)).trans
+      (mul_le_mul_of_nonneg_right hdim (by linarith [hα.2]))
+  have hfour := mul_le_mul_of_nonneg_left hα.1 (sub_nonneg.mpr hq₁.le)
+  have hfive := mul_le_mul_of_nonneg_left (show 1 / 3 ≤ 1 - α by linarith [hα.2])
+    (sub_nonneg.mpr hq₁.le)
+  rw [extendedResidual, if_pos (by omega), zpow_neg, zpow_natCast, ← inv_pow]
+  intro hv
+  rcases hv with hv | hv <;> linarith only [hv, h₂, h₃, hfour, hfive, hη]
 
 end
 end RationalSelfSimilarMeasures.RoundedOrbit
