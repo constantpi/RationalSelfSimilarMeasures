@@ -1,6 +1,6 @@
 # Lean 4 形式化の進捗
 
-[MainStatements.lean](MainStatements.lean) の先頭で、第3節・第5–8節・第13節の結論を正確な型で確認できる。`System.chi_lt_h_of_absolutelyContinuous` は (6) を、`System.law_singular_of_h_eq_chi` は臨界値での特異性を、`collisionEntropySufficiency_of_external` は (8) を証明する。また `bernoulliConvolution_hasSquareIntegrableDensity_of_rat` と `bernoulli_two_thirds_L2`（および絶対連続性の系）により、任意の有理数 \(r\in(1/2,1)\) および \(r=2/3\) の公平なベルヌーイ畳み込みの \(L^2\) 密度の存在を証明した。さらに第13節全体（式 (39)–(45)）の形式化が完成し、`RoundedOrbit.truncSelfInfo_loss_le`（(39)）、`RoundedOrbit.truncSelfInfo_window_le`（(40)）、`RoundedOrbit.expected_exceptionFamily_le`（(42)）を証明した。第14–15節（(47)、(58)、(38a)、および (62) の一般の十分方向）が残っている。
+[MainStatements.lean](MainStatements.lean) の先頭で、第3節・第5–8節・第13–14節の結論を正確な型で確認できる。`System.chi_lt_h_of_absolutelyContinuous` は (6) を、`System.law_singular_of_h_eq_chi` は臨界値での特異性を、`collisionEntropySufficiency_of_external` は (8) を証明する。また `bernoulliConvolution_hasSquareIntegrableDensity_of_rat` と `bernoulli_two_thirds_L2`（および絶対連続性の系）により、任意の有理数 \(r\in(1/2,1)\) および \(r=2/3\) の公平なベルヌーイ畳み込みの \(L^2\) 密度の存在を証明した。さらに第13節全体（式 (39)–(45)）および第14節全体（検証メモ §4 の有限和代替証明による式 (47) と `TwoPotentialClaim`）の形式化が完成し、`RoundedOrbit.truncSelfInfo_loss_le`（(39)）、`RoundedOrbit.truncSelfInfo_window_le`（(40)）、`RoundedOrbit.expected_exceptionFamily_le`（(42)）、`RoundedOrbit.twoPotential_floor_condEntropy_le`（(47)）、および `twoPotentialClaim_of_subspace` を証明した。残る未証明部分は第15節（(58)、(38a)、および (62) の一般の十分方向）のみである。
 
 `System` の入力は `1 < a < b`、`a.Coprime b`、有限個の有理得点、得点上の確率質量関数。重みの型 `PMF` は原資料の有理確率を含む。無限和の法則は可算独立積測度の押し出し。有限和では同じ値に落ちる単語の確率を先に合算し、その確率が同じ独立積測度の周辺分布であることを証明した。密度には可測な非負拡張実数値関数を使う。法則が確率測度なので、その密度の積分は 1 で、ほとんど至る所有限となる。
 
@@ -11,7 +11,8 @@
 | 第1節の純型性・第3節 | 自己相似分解と純型性、(1)–(6) の証明と臨界値での特異性。 | §3.6 の例と判定アルゴリズムは今回の対象外。 |
 | 第5–8節 | 衝突エントロピー率の評価、差分ブロックの最大質量、集約済みブロック値列の指数分離、丸め軌道の恒等式 (9)、補題6.1と式 (10)、候補位置の判定と個数、式 (11)–(12)、残差和 (13) と CRT シフト、エントロピー評価 (14)–(20)、(P) ⇒ (S)、正のマスクの正規化と `Potential` 検証、差分ブロック最大質量 (21)、間引きブロック系の指数分離と Shmerkin 小球評価 (22)、結合・特性関数比較と (P)、(8) `CollisionEntropySufficiency`、公平なベルヌーイ畳み込み（任意の有理数 \(r\in(1/2,1)\) および \(r=2/3\) の \(L^2\) 密度・絶対連続性）。 | **完成**（外部引用定理3件を明示的引数として保持）。 |
 | 第13節 | 条件付き自己情報量 \(l_i\) と切り詰め \(l_i^*\)、式 (39)、全 \(\alpha\) 候補和集合の上界 \(O_K(F+1)\)、過去と \(\alpha\) のみからの未来誤差予測分布と同時超過評価 (40)、例外区間と最大互いに素族・最初の候補印・貪欲群分け・重複度評価による多重スケール評価 (43)、良い印の構造 (44) と非空スケール密度、有限充填数 (`FinitePacking.sum_card_dyadic_pairs_le`) と自己区切り二進木＋ずれ接頭語符号・Kraft 不等式によるエントロピー評価 (45)、互いに素ブロックの二項 Chernoff 評価と有限 KL 条件付け不等式による主評価 (42)。 | **完成**（式 (39) のみ `External.SchlickeweiSubspaceTheorem` を明示的引数に取る。式 (40)–(45) は外部引用定理に依存しない）。 |
-| 第14–15節 | シフト平均の修正版、通常窓の違反率の分散評価と相殺、有限 Gibbs 傾斜、期待値の級数からの概収束、可測な条件付き測度の混合による絶対連続性。 | 通常窓の有限和評価と大区間への集計 (47)、ブロック分布の構成と (P′)、条件付きフーリエ積の評価 (58) および (38a)。 |
+| 第14節 | 検証メモ §4 の有限和による通常窓評価（補題 (A), (B), (C)）と幅1始点区間のセルエントロピー評価、KL データ処理不等式・環境集約・三項分解と条件付き積連鎖律（(50)–(53)）、第1項情報損失 (54)、第2項丸め費用・二種ポテンシャル重ね合わせ誤差 (55)–(56)、第3項例外窓評価・大区間ごとの最大族の劣加法性 (57)、大区間統合と有限窓長平均、二進位相平均と \(\alpha\) 一括平均による式 (47) および `TwoPotentialClaim`（`twoPotentialClaim_of_subspace`）。 | **完成**（外部引用定理は `External.SchlickeweiSubspaceTheorem` のみ。式 (46), (48), (49) の定常極限・弱収束・エルゴード定理は検証メモ §4 の有限和代替証明により省略）。 |
+| 第15節 | 有限 Gibbs 傾斜、期待値の級数からの概収束、可測な条件付き測度の混合による絶対連続性、ブロック和の指数分離。 | ブロック分布の構成と (P′)、Gibbs 傾斜と式 (47) からの (58)、条件付きフーリエ積の評価および (38a) / (62) の完成。 |
 
 第3.1節では任意の有理得点を一括で整数化し、ファイバーの濃度に一様上界 `C` を得た。`System.boundedConcatenationFibers_of_integral_scores` は、得点が整数で `[0,d]` に入る場合の `⌊d/(1-r)⌋+1` を与える。`System.entropy_rate_bounds` にこの定数を代入すると原資料の (1) になる。
 
@@ -78,6 +79,39 @@
   - すべての定理が任意の有限同時分布 \((I,p,x,\mathrm{env})\) に適用可能であり、第14節での条件付き分布や独立コピーへの適用にそのまま使える。
   - `alphaAvg` による可積分性 (`IntegrableOn ... alphaInterval volume`) もすべての期待値定理の結論に含めている。
 
+## 第14節の証明の対応
+
+| 箇所・式 | モジュール | Lean の主要定理 | 到達点・証明の構成 |
+| --- | --- | --- | --- |
+| 検証メモ §4.1–4.2（補題 (A), (B), (C)） | `Section14NormalWindow.lean` | `RoundedOrbit.normalWindowCost`、`RoundedOrbit.normalWindowCost_windowSum_le`、`RoundedOrbit.normalWindowCost_offsetAvg_le`、`RoundedOrbit.exists_windowLengths_avg_le`、`RoundedOrbit.rounded_orbit_entropy_le_of_normalWindowCost` | 通常窓の積分費用 \(P_m(w)=\log^+\sup_v \beta^m\int_{v-2}^{v+2}\exp(-F_w(x))\,dx\) の非負性・線形上界・1文字置換上界・(P′) 上界を証明。`WindowVariance.lean` の分散評価・望遠和を用いて補題 (A), (B), (C) を証明し、長さ・オフセットに依存しない補助語 \(U\) とのハミング距離 \(\le R_0\) により有限個の窓長 \(L_1,\dots,L_J\) の平均で通常窓費用を任意に小さく制御。幅1始点区間でのセルエントロピー上界（\(\log(M+2)\) なし）も証明。 |
+| §14.3–14.4（(50)–(53)・三項分解） | `Section14Reduction.lean` | `RoundedOrbit.finiteKL_pushforward_le`、`RoundedOrbit.push_aggEnv_bernoulli`、`RoundedOrbit.floor_condEntropy_le_eq50`、`RoundedOrbit.klPenalizedEntropy_split_two`、`RoundedOrbit.klPenalizedEntropy_le_condEntropy_agg`、`RoundedOrbit.condEntropy_le_three_terms`、`RoundedOrbit.neg_log_subwindow_eq_sum_selfInfo` | 有限 KL のデータ処理不等式と単射選択子による基準ベルヌーイ測度の保存 \(K_v\pi^N=\pi^L\) を証明。式 (50), (51), (53) および三項分解（第1項 \(H(V\mid Y)\)、第2項通常窓 \(H(Y\mid W=w)\)、第3項例外窓の交差エントロピー）を形式化し、条件付き積分布の連鎖律により第3項の自己情報量が第13節の `selfInfo` の和に一致することを証明。 |
+| §14.5（第1項・(54)） | `Section14TermOne.lean` | `RoundedOrbit.hammingCount_subwindowAggWord_le`、`RoundedOrbit.subwindow_term1_le`、`RoundedOrbit.offset_complete_term1_sum_le` | 窓長・オフセットに独立な補助語 `macroAuxWord` とのハミング距離 \(\le R_0\) を証明。第6.3節の式 (12) と検証メモ §1.2（シフト前固定の独立シフト平均）により第1項の上界 (54) を証明。 |
+| §14.5（第2項・(55)–(56)） | `Section14TermTwo.lean` | `RoundedOrbit.abs_residual_decay_of_zero_errors`、`RoundedOrbit.subwindow_potential_superposition_le`、`RoundedOrbit.meanShifts_macroUseCand_interaction_le`、`RoundedOrbit.subwindow_term2_fiber_le`、`RoundedOrbit.macro_offsetAvg_term2_le` | 検証メモ §3.2 に従い \(H(Y\mid W=w)\le H(d\mid W=w)+H(Z\mid d,W=w)\) を幅1始点区間で評価。各座標の丸め差の指数重み符号化 (55)、二階微分上界による交差項・使用候補競合・非零誤差なし区間での等比減衰・右端 \(R_0\) 位置の費用 (56) を集計し、元の軌道費用係数を正確に 1 に保った大区間評価を証明。 |
+| §14.6（第3項・(57)） | `Section14TermThree.lean` | `RoundedOrbit.meanShifts_distinct_pair_overlap_le`、`RoundedOrbit.bernoulli_single_block_exception_le`、`RoundedOrbit.macroMaxExceptionCard`、`RoundedOrbit.sum_macroMaxExceptionCard_le`、`RoundedOrbit.macro_offsetAvg_term3_le` | 式 (39) の切り詰め損失、他コピー使用候補の重なり評価（検証メモ §1.2 により \(1/L\) と相殺）、独立補充列の二項大偏差評価、および軽い／重い例外区間の分類を形式化。検証メモ §3.2 に従い大区間ごとの最大例外族濃度 `macroMaxExceptionCard` の劣加法性 `sum_macroMaxExceptionCard_le` を証明し、式 (42) を大区間ごとではなく全体で一度だけ適用できる形に接続。 |
+| §14.3–14.6 統合（(52)・大区間平均） | `Section14Macro.lean` | `RoundedOrbit.klPenalizedEntropy_le_condEntropy_agg_subset_unnorm`、`RoundedOrbit.klPenalizedEntropy_split_blocks`、`RoundedOrbit.klPenalizedEntropy_shifted_split_offset`、`RoundedOrbit.macro_klPenalizedEntropy_le_of_windowLengths` | 非活性コピーへのダミー座標を排した部分集合 DPI、一般ブロック分割、シフト付きオフセット分割を証明。\(M=1+\lfloor \zeta m/(\bar k+1)\rfloor\) と \(\ell=\lfloor \tau m\rfloor\) を選び、有限個の窓長 \(L_1,\dots,L_J\) で平均して補題 (C) を適用し、単一大区間の完全上界を証明。 |
+| §14 結論（(47)・`TwoPotentialClaim`） | `Section14Main.lean` | `RoundedOrbit.sum_orbitStepCondEntropy_le_distSqCost`、`RoundedOrbit.exists_boundaryCount_cover_alphaAvg_le`、`RoundedOrbit.global_twoPotential_fixed_params_le`、`RoundedOrbit.twoPotential_floor_condEntropy_le`、`twoPotentialClaim_of_subspace` | 二進位相平均（各 \(\alpha\) で \(u(\alpha)\) を選択し、明示的な可積分被覆 `g_bdry` と第13節 (42) の可積分関数で上界を作ってから \(\alpha\) 平均を一度だけ適用）により大区間評価を全体へ集計。検証メモ §4.3 の非循環パラメータ選択順で誤差係数 \(E_{\mathrm{err}}\le \sigma c_{\mathrm{quad}}\) を達成し、共通二次下界 \(K_n\le \mathbb{E}[F_\omega(x)]/c_{\mathrm{quad}}+1\) から式 (47) と `TwoPotentialClaim` を完成。 |
+
+### 第14節の証明変更点・パラメータ依存関係・第15節への接続
+
+- **原資料からの主な変更（検証メモ §1.1, §1.2, §3, §4 の反映）**:
+  - 原資料 §14.1・§14.7 の定常極限・弱収束・各点エルゴード定理（式 (46), (48), (49)）は省略し、検証メモ §4 の有限和代替証明（補題 (A), (B), (C) と有限個の窓長 \(L_1,\dots,L_J\) の平均による望遠和相殺）で式 (47) を直接証明した。
+  - 検証メモ §1.1 に従い、\(G_1\) 単独の (P) は仮定せず、組 \((G_0,G_1)\) の (P′)（`TwoPotentialGrowth`）のみを用いた。環境 \(\omega\) にも IID 仮定は置かず、任意の有限同時分布 \((I,\nu)\) と基準ベルヌーイ分布との相対エントロピー \(D_n\) を保持した。
+  - 検証メモ §1.2 に従い、独立一様シフトを適用するすべての項で、元の列・残差・候補集合をシフト前に固定してからシフト平均を取った。
+  - 検証メモ §3.2 に従い、第2項は幅1始点区間を用いて \(\log(M+2)\) を回避し、第3項では大区間ごとの最大例外族の和を全体の最大例外族で抑えた後に \(\alpha\) 平均を取り、第13節の式 (42) を全体で一度だけ適用して \(D_n\) の重複計上を防いだ。
+- **パラメータの依存関係（検証メモ §4.3 の厳密な非循環順序）**:
+  1. 目標予算 \(E_{\mathrm{target}}=\sigma c_{\mathrm{quad}}\)、\(\mathrm{bud}=E_{\mathrm{target}}/12\)。
+  2. \(\tau\in(0,1/4)\) を \((\log_2(1+2\tau)+\tau)C_H\le \mathrm{bud}\) に選ぶ。
+  3. \(\varepsilon>0\) を \(\varepsilon(1+C_{k0})\le \mathrm{bud}\) に選ぶ。
+  4. 第13節式 (39) と第14節式 (54) から \(K,B,D_{\mathrm{cand}}\)（および \(C_{H^*}\)）を得る。
+  5. \(R_0\ge 1\) を \(K_{\mathrm{lip}}\beta^{-R_0}C_{\mathrm{res}}C_{k0}\le \mathrm{bud}\) に選ぶ。
+  6. \(\delta,\eta'>0\) を選び、第13節式 (42) から \((C_{\log},L_0)\) を得る（\(C_d\) は \(p_0,d_0\) のみに依存）。
+  7. \(\nu\ge 4\) を十分大きく取り \(\zeta=\exp(-\nu/2)\) として境界・重なり・対相互作用・指数項をすべて \(\mathrm{bud}\) 以下に抑える。
+  8. \(\rho>0\) と平均回数 \(J\ge 1\) を選び、\(\rho\) 項と \(C_*/J\) 項を各 \(\mathrm{bud}/3\) 以下にする。
+  9. \(L_{\min}\ge\max(1,L_0)\) を選び、補題 (C) から \(L_1,\dots,L_J\ge L_{\min}\) と \(L_{\max}=\max_j L_j\) を得る。
+  10. 最終定数 \(C_\sigma\) は上記定数のみから構成され、\(n\) や有限同時分布 \((I,\nu)\) には一切依存しない。
+- **外部定理への依存**: `twoPotentialClaim_of_subspace` が受け取る外部定理は `External.SchlickeweiSubspaceTheorem` のみ（`ShmerkinSmallBallBound`・`ShmerkinUsukiStoppedPathBound`・`FiniteMeasureFourierCriterion` には依存しない）。
+- **第15節への接続**: `twoPotentialClaim_of_subspace` は既存の `Targets.lean` の `TwoPotentialClaim`（`TwoPotentialEntropyEstimate`）を定義変更なしでそのまま証明しているため、第15.1節の Gibbs 傾斜分布に対する式 (47) の適用に直結できる。
+
 ## 検証メモの反映
 
 - §13.2–13.3 では検証メモ §2.1–2.2 を全面反映した。
@@ -115,4 +149,4 @@ lake env lean MainStatements.lean
 lake env lean VerifyAxioms.lean
 ```
 
-`VerifyAxioms.lean` は証明済みの段階ごとの主要定理に対し `#print axioms` を実行する。第7節の最終定理 `singlePotentialClaim_of_subspace`、第8.3節の `collisionEntropySufficiency_of_external`、第8.4節の `bernoulliConvolution_hasSquareIntegrableDensity_of_rat`、`bernoulli_two_thirds_L2`、`bernoulli_two_thirds_absolutelyContinuous`、および第13節の主要定理 `RoundedOrbit.truncSelfInfo_loss_le`（(39)）、`RoundedOrbit.truncSelfInfo_window_le`（(40)）、`RoundedOrbit.expected_empty_scale_harmonic_le`（(43)）、`RoundedOrbit.goodMark_neighborCount_ge`（(44)）、`RoundedOrbit.goodFamily_entropy_le`（(45)）、`RoundedOrbit.expected_exceptionFamily_le`（(42)）の出力はいずれも Lean 標準の `propext`、`Classical.choice`、`Quot.sound` のみ。外部引用定理は公理として登録せず、必要な定理の明示的な引数にした。
+`VerifyAxioms.lean` は証明済みの段階ごとの主要定理に対し `#print axioms` を実行する。第7節の最終定理 `singlePotentialClaim_of_subspace`、第8.3節の `collisionEntropySufficiency_of_external`、第8.4節の `bernoulliConvolution_hasSquareIntegrableDensity_of_rat`、`bernoulli_two_thirds_L2`、`bernoulli_two_thirds_absolutelyContinuous`、第13節の主要定理 `RoundedOrbit.truncSelfInfo_loss_le`（(39)）、`RoundedOrbit.truncSelfInfo_window_le`（(40)）、`RoundedOrbit.expected_empty_scale_harmonic_le`（(43)）、`RoundedOrbit.goodMark_neighborCount_ge`（(44)）、`RoundedOrbit.goodFamily_entropy_le`（(45)）、`RoundedOrbit.expected_exceptionFamily_le`（(42)）、および第14節の主要定理 `RoundedOrbit.exists_windowLengths_avg_le`（補題 (C)）、`RoundedOrbit.twoPotential_floor_condEntropy_le`（(47)）、`twoPotentialClaim_of_subspace`（`TwoPotentialClaim`）の出力はいずれも Lean 標準の `propext`、`Classical.choice`、`Quot.sound` のみ。外部引用定理は公理として登録せず、必要な定理の明示的な引数にした。

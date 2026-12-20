@@ -29,7 +29,9 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check (singlePotentialClaim_of_subspace :
   External.SchlickeweiSubspaceTheorem → SinglePotentialClaim)
 #print SinglePotentialClaim
-#check TwoPotentialClaim
+#check (twoPotentialClaim_of_subspace :
+  External.SchlickeweiSubspaceTheorem → TwoPotentialClaim)
+#print TwoPotentialClaim
 
 -- Section 6, including the three uniform conclusions and the history-based candidate test.
 #check RoundedOrbit.error_sum_identity
@@ -133,3 +135,32 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check RoundedOrbit.bernoulli_disjoint_exception_le
 #check RoundedOrbit.expected_neg_log_ref_event_le_kl_add_entropy
 #check RoundedOrbit.expected_exceptionFamily_le
+
+-- Section 14: finite-sum replacement Lemmas (A)–(C) (Audit §4), Eqs (50)–(57),
+-- Eq (47), and TwoPotentialClaim.
+#check RoundedOrbit.normalWindowCost
+#check RoundedOrbit.normalWindowCost_windowSum_le
+#check RoundedOrbit.normalWindowCost_offsetAvg_le
+#check RoundedOrbit.exists_windowLengths_avg_le
+#check RoundedOrbit.rounded_orbit_entropy_le_of_normalWindowCost
+#check RoundedOrbit.finiteKL_pushforward_le
+#check RoundedOrbit.push_aggEnv_bernoulli
+#check RoundedOrbit.floor_condEntropy_le_eq50
+#check RoundedOrbit.klPenalizedEntropy_split_two
+#check RoundedOrbit.klPenalizedEntropy_le_condEntropy_agg
+#check RoundedOrbit.condEntropy_le_three_terms
+#check RoundedOrbit.neg_log_subwindow_eq_sum_selfInfo
+#check RoundedOrbit.hammingCount_subwindowAggWord_le
+#check RoundedOrbit.offset_complete_term1_sum_le
+#check RoundedOrbit.subwindow_potential_superposition_le
+#check RoundedOrbit.macro_offsetAvg_term2_le
+#check RoundedOrbit.meanShifts_distinct_pair_overlap_le
+#check RoundedOrbit.bernoulli_single_block_exception_le
+#check RoundedOrbit.sum_macroMaxExceptionCard_le
+#check RoundedOrbit.macro_offsetAvg_term3_le
+#check RoundedOrbit.klPenalizedEntropy_shifted_split_offset
+#check RoundedOrbit.macro_klPenalizedEntropy_le_of_windowLengths
+#check RoundedOrbit.global_twoPotential_fixed_params_le
+#check RoundedOrbit.twoPotential_floor_condEntropy_le
+#check (twoPotentialClaim_of_subspace :
+  External.SchlickeweiSubspaceTheorem → TwoPotentialClaim)

@@ -141,3 +141,29 @@ open RationalSelfSimilarMeasures
 #print axioms RoundedOrbit.expected_neg_log_ref_event_le_kl_add_entropy
 #print axioms RoundedOrbit.maxExceptionFamily_card_le
 #print axioms RoundedOrbit.expected_exceptionFamily_le
+
+-- Section 14 (Audit §4 finite-sum Lemmas (A)–(C), Eqs (50)–(57), Eq (47), TwoPotentialClaim)
+#print axioms RoundedOrbit.normalWindowCost_windowSum_le
+#print axioms RoundedOrbit.normalWindowCost_offsetAvg_le
+#print axioms RoundedOrbit.exists_windowLengths_avg_le
+#print axioms RoundedOrbit.rounded_orbit_entropy_le_of_normalWindowCost
+#print axioms RoundedOrbit.finiteKL_pushforward_le
+#print axioms RoundedOrbit.push_aggEnv_bernoulli
+#print axioms RoundedOrbit.floor_condEntropy_le_eq50
+#print axioms RoundedOrbit.klPenalizedEntropy_split_two
+#print axioms RoundedOrbit.klPenalizedEntropy_le_condEntropy_agg
+#print axioms RoundedOrbit.condEntropy_le_three_terms
+#print axioms RoundedOrbit.neg_log_subwindow_eq_sum_selfInfo
+#print axioms RoundedOrbit.hammingCount_subwindowAggWord_le
+#print axioms RoundedOrbit.offset_complete_term1_sum_le
+#print axioms RoundedOrbit.subwindow_potential_superposition_le
+#print axioms RoundedOrbit.macro_offsetAvg_term2_le
+#print axioms RoundedOrbit.meanShifts_distinct_pair_overlap_le
+#print axioms RoundedOrbit.bernoulli_single_block_exception_le
+#print axioms RoundedOrbit.sum_macroMaxExceptionCard_le
+#print axioms RoundedOrbit.macro_offsetAvg_term3_le
+#print axioms RoundedOrbit.klPenalizedEntropy_shifted_split_offset
+#print axioms RoundedOrbit.macro_klPenalizedEntropy_le_of_windowLengths
+#print axioms RoundedOrbit.global_twoPotential_fixed_params_le
+#print axioms RoundedOrbit.twoPotential_floor_condEntropy_le
+#print axioms twoPotentialClaim_of_subspace

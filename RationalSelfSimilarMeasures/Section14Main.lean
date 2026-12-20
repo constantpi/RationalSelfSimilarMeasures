@@ -40,12 +40,12 @@ noncomputable section
 /-! ### Part 1: Global error-entropy bound `∑ orbitEntropyIncrement ≤ C_H * K_n` -/
 
 /-- One-step conditional error entropy given `(y 0, e_0, ..., e_{i-1})`. -/
-def orbitEntropyIncrement {Ω : Type*} (a b : ℕ) (F : Finset Ω) (p : Ω → ℝ)
+private def orbitStepCondEntropy {Ω : Type*} (a b : ℕ) (F : Finset Ω) (p : Ω → ℝ)
     (y : Ω → ℕ → ℤ) (i : ℕ) : ℝ :=
   condEntropy F p (fun w => error a b (y w) i) (fun w => (y w 0, errorHistory a b (y w) i))
 
 /-- Total error entropy is controlled uniformly by the mean quadratic cost `K_n`. -/
-theorem sum_orbitEntropyIncrement_le_distSqCost
+theorem sum_orbitStepCondEntropy_le_distSqCost
     (subspace : External.SchlickeweiSubspaceTheorem)
     {a b : ℕ} (ha : 1 < a) (hab : a < b) (hc : a.Coprime b) :
     ∃ C_H : ℝ, 0 < C_H ∧
@@ -54,7 +54,7 @@ theorem sum_orbitEntropyIncrement_le_distSqCost
           (∀ w ∈ F, 0 ≤ p w) → (∑ w ∈ F, p w = 1) →
           let β := (b : ℝ) / a
           let y (w : Ω) := rounded β α (x w)
-          (∑ i ∈ range n, orbitEntropyIncrement a b F p y i) ≤
+          (∑ i ∈ range n, orbitStepCondEntropy a b F p y i) ≤
             C_H * meanDistSqCost β n F p x := by
   have ha₀ : 0 < a := zero_lt_one.trans ha
   obtain ⟨K₁, B₁, hB₁, hloss⟩ := truncSelfInfo_loss_le_of_alpha subspace ha hab hc (ε := 1) one_pos
@@ -64,7 +64,7 @@ theorem sum_orbitEntropyIncrement_le_distSqCost
   refine ⟨C_H, by positivity, fun n {α} hα {Ω} F p x hp hp₁ => ?_⟩
   intro β y
   have hinc_eq (i : ℕ) :
-      orbitEntropyIncrement a b F p y i = ∑ w ∈ F, p w * selfInfo a b F p y i w := by
+      orbitStepCondEntropy a b F p y i = ∑ w ∈ F, p w * selfInfo a b F p y i w := by
     rw [sum_selfInfo_eq_condEntropy a b F p y hp i]
     rfl
   simp_rw [hinc_eq]
@@ -491,7 +491,8 @@ theorem global_twoPotential_fixed_params_le {Ω : Type*}
     (hCH : ∀ (n : ℕ) {α : ℝ}, α ∈ alphaInterval →
       ∀ (F : Finset Ω) (p x : Ω → ℝ), (∀ w ∈ F, 0 ≤ p w) → (∑ w ∈ F, p w = 1) →
         let β := (b : ℝ) / a
-        (∑ i ∈ range n, orbitEntropyIncrement a b F p (fun w => rounded β α (x w)) i) ≤
+        (∑ i ∈ range n, condEntropy F p (fun w => error a b (rounded β α (x w)) i)
+          (fun w => (rounded β α (x w) 0, errorHistory a b (rounded β α (x w)) i))) ≤
           C_H * meanDistSqCost β n F p x)
     (n : ℕ) (F : Finset Ω) (p x : Ω → ℝ) (env : Ω → Fin n → Bool)
     (hp : ∀ w ∈ F, 0 ≤ p w) (hp₁ : ∑ w ∈ F, p w = 1)
@@ -592,7 +593,7 @@ theorem global_twoPotential_fixed_params_le {Ω : Type*}
     (C_y0 / Real.log 2 + (3 / Real.log 2) * (c_k + C_win)) * logN
   have hpt_alpha (α : ℝ) (hα : α ∈ alphaInterval) : LHS_val ≤ RHS_fn α := by
     let y (w : Ω) := rounded β α (x w)
-    let f := orbitEntropyIncrement a b F p y
+    let f := orbitStepCondEntropy a b F p y
     have hf_nn : ∀ j ∈ range n, 0 ≤ f j := fun j _ => condEntropy_nonneg _ _ _ _ hp
     obtain ⟨u, hu, htail_u⟩ := exists_dyadicPhase_tail_sum_le n f hf_nn hτ hτ' (δ := τ) hτ
     let lab (j : ℕ) := dyadicPhaseLabel u (n - j)
@@ -908,8 +909,8 @@ theorem global_twoPotential_fixed_params_le {Ω : Type*}
         have hsame_past :
             condEntropy F p (fun w => error a b (y w) (l k + i))
               (fun w => (hist_k w, fun t : Fin i => error a b (y w) (l k + t.val))) =
-            orbitEntropyIncrement a b F p y (l k + i) := by
-          unfold orbitEntropyIncrement
+            orbitStepCondEntropy a b F p y (l k + i) := by
+          unfold orbitStepCondEntropy
           have hj1 := entropy_joint F p (fun w => error a b (y w) (l k + i))
             (fun w => (hist_k w, fun t : Fin i => error a b (y w) (l k + t.val))) hp
           have hj2 := entropy_joint F p (fun w => error a b (y w) (l k + i))
@@ -1393,7 +1394,7 @@ theorem twoPotential_floor_condEntropy_le
   have hd₁_gap : 0 < d₁ - d₀ := by dsimp [d₁]; linarith
   let C_star : ℝ := C_G / (θ - d₁) ^ 2
   have hCstar : 0 ≤ C_star := by positivity
-  obtain ⟨C_H, hCH_pos, hCH⟩ := sum_orbitEntropyIncrement_le_distSqCost subspace ha hab hc
+  obtain ⟨C_H, hCH_pos, hCH⟩ := sum_orbitStepCondEntropy_le_distSqCost subspace ha hab hc
   obtain ⟨C_d, hCd, hEq42_all⟩ := expected_exceptionFamily_le ha hab hc hp₀ hp₀d4 (by linarith)
   -- Target error budget `E_target := σ * c_quad`, divided into 12 slices (`bud := E_target / 12`).
   let E_target : ℝ := σ * c_quad
