@@ -102,3 +102,34 @@ open MeasureTheory RationalSelfSimilarMeasures
     External.ShmerkinSmallBallBound →
     External.FiniteMeasureFourierCriterion →
     bernoulliTwoThirds ≪ volume)
+
+-- Section 13.1: conditional self-information, truncation (39), and all-α candidate bound.
+#check RoundedOrbit.selfInfo
+#check RoundedOrbit.truncSelfInfo
+#check RoundedOrbit.allAlphaCandidates
+#check RoundedOrbit.allAlphaCandidates_card_le
+#check RoundedOrbit.truncSelfInfo_loss_le_of_alpha
+#check RoundedOrbit.truncSelfInfo_loss_le
+
+-- Section 13.2: future-error prediction from (α, past) and simultaneous bound (40).
+#check RoundedOrbit.futurePred
+#check RoundedOrbit.predExcess
+#check RoundedOrbit.truncSelfInfo_window_pointwise_le
+#check RoundedOrbit.truncSelfInfo_window_le
+
+-- Section 13.3: exception intervals (41), marks & multiscale bound (43), good marks (44),
+-- prefix coding & Kraft entropy bound (45), and main exception-family bound (42).
+#check RoundedOrbit.maxExceptionFamily
+#check RoundedOrbit.expected_empty_scale_harmonic_le
+#check RoundedOrbit.expected_badMarks_le
+#check RoundedOrbit.goodMark_neighborCount_ge
+#check RoundedOrbit.goodMark_nonempty_scales_ge
+#check RoundedOrbit.totalDyadicCells_goodMarks_le
+#check RoundedOrbit.kraft_inequality
+#check RoundedOrbit.entropy_le_prefixCode_length
+#check RoundedOrbit.goodFamily_entropy_le
+#check RoundedOrbit.binaryKL
+#check RoundedOrbit.envLawKL
+#check RoundedOrbit.bernoulli_disjoint_exception_le
+#check RoundedOrbit.expected_neg_log_ref_event_le_kl_add_entropy
+#check RoundedOrbit.expected_exceptionFamily_le

@@ -113,3 +113,31 @@ open RationalSelfSimilarMeasures
 #print axioms bernoulliConvolution_absolutelyContinuous_of_rat
 #print axioms bernoulli_two_thirds_L2
 #print axioms bernoulli_two_thirds_absolutelyContinuous
+
+-- Section 13 (equations (39)–(45))
+#print axioms RoundedOrbit.allAlphaCandidates_card_le
+#print axioms RoundedOrbit.sum_selfInfo_eq_condEntropy
+#print axioms RoundedOrbit.truncSelfInfo_loss_le_of_alpha
+#print axioms RoundedOrbit.truncSelfInfo_loss_le
+#print axioms RoundedOrbit.sum_futurePred_le_one
+#print axioms RoundedOrbit.futurePred_realized_ge
+#print axioms RoundedOrbit.alphaAvg_boundaryNearCount_le
+#print axioms RoundedOrbit.truncSelfInfo_window_pointwise_le
+#print axioms RoundedOrbit.truncSelfInfo_window_le
+#print axioms RoundedOrbit.sum_truncSelfInfo_ge_of_markSubset
+#print axioms RoundedOrbit.empty_scale_harmonic_pointwise_le
+#print axioms RoundedOrbit.expected_empty_scale_harmonic_le
+#print axioms RoundedOrbit.expected_badMarks_le
+#print axioms RoundedOrbit.goodMark_neighborCount_ge
+#print axioms RoundedOrbit.goodMark_nonempty_scales_ge
+#print axioms RoundedOrbit.totalDyadicCells_goodMarks_le
+#print axioms RoundedOrbit.encodePair_prefixFree
+#print axioms RoundedOrbit.kraft_inequality
+#print axioms RoundedOrbit.entropy_le_prefixCode_length
+#print axioms RoundedOrbit.goodFamily_entropy_le
+#print axioms RoundedOrbit.binaryKL_pos
+#print axioms RoundedOrbit.bernoulli_disjoint_exception_le
+#print axioms RoundedOrbit.neg_log_ref_sum_le_finiteKL
+#print axioms RoundedOrbit.expected_neg_log_ref_event_le_kl_add_entropy
+#print axioms RoundedOrbit.maxExceptionFamily_card_le
+#print axioms RoundedOrbit.expected_exceptionFamily_le
