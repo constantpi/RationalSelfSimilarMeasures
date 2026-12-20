@@ -82,6 +82,38 @@ theorem error_shiftedStart {a b : ℕ} (ha : 0 < a) (hab : a < b) (hc : a.Coprim
       show ((j + 1 : ℕ) : ℤ) - s = ((j - s + 1 : ℕ) : ℤ) by omega,
       extendedResidual_nat, extendedResidual_nat]
 
+
+/-- Under a fixed shift, all starts from the same initial rounding cell
+have the same shifted initial integer. -/
+theorem rounded_shiftedStart_zero_eq {a b : ℕ} (ha : 0 < a) (hab : a < b) (hc : a.Coprime b)
+    {α x x' : ℝ} (hα : 1 / 3 ≤ α ∧ α ≤ 2 / 3) {y₀ : ℤ} {m s : ℕ}
+    (hx : rounded ((b : ℝ) / a) α x 0 = y₀) (hx' : rounded ((b : ℝ) / a) α x' 0 = y₀) :
+    let β := (b : ℝ) / a
+    let u := shiftOrigin ha hab hc hα y₀ m s
+    rounded β α (shiftedStart β α x u s) 0 = rounded β α (shiftedStart β α x' u s) 0 := by
+  dsimp only
+  let β := (b : ℝ) / a
+  let u := shiftOrigin ha hab hc hα y₀ m s
+  have h₁ := residual_shiftedStart (m := m) (s := s) ha hab hc hα hx (Nat.zero_le m)
+  have h₂ := residual_shiftedStart (m := m) (s := s) ha hab hc hα hx' (Nat.zero_le m)
+  have h (z : ℝ) : extendedResidual β α z (-(s : ℤ)) = residual β α z 0 / β ^ s := by
+    cases s with
+    | zero => simpa using extendedResidual_nat β α z 0
+    | succ s =>
+      rw [extendedResidual, if_pos (by omega), zpow_neg, zpow_natCast, div_eq_mul_inv, mul_comm]
+  have hh (z : ℝ) (hz : residual β α (shiftedStart β α z u s) 0 =
+      extendedResidual β α z (-(s : ℤ))) :
+      (rounded β α (shiftedStart β α z u s) 0 : ℝ) = (u : ℝ) / β ^ s := by
+    rw [h z] at hz
+    have he : shiftedStart β α z u s = (u : ℝ) / β ^ s + residual β α z 0 / β ^ s := by
+      rw [shiftedStart, add_div]
+    change β ^ 0 * shiftedStart β α z u s - (rounded β α (shiftedStart β α z u s) 0 : ℝ) = _ at hz
+    rw [pow_zero, one_mul] at hz
+    linarith only [hz, he]
+  apply Int.cast_injective (α := ℝ)
+  exact (hh x (by simpa only [Nat.cast_zero, zero_sub] using h₁)).trans
+    (hh x' (by simpa only [Nat.cast_zero, zero_sub] using h₂)).symm
+
 /-- Fixing the shifts fixes an enclosing interval for the sum of starts.
 Its length is at most the number of copies. -/
 theorem sum_shiftedStart_mem_Icc {ι : Type*} (I : Finset ι)

@@ -66,6 +66,9 @@ open RationalSelfSimilarMeasures
 #print axioms RoundedOrbit.abs_round_sum_le
 #print axioms RoundedOrbit.roundingDifference_entropy_le
 #print axioms RoundedOrbit.shifted_sum_entropy_le_of_growth
+#print axioms RoundedOrbit.shifted_sum_entropy_lower
+#print axioms RoundedOrbit.mean_candidatePairs_le
+#print axioms RoundedOrbit.sum_condEntropy_digits_le
 #print axioms FiniteInformation.entropy_integer_word_le
 #print axioms RoundedOrbit.eventCount_le_cost_add_one
 #print axioms log_sum_exp_eq_entropy_sub_cost

@@ -273,5 +273,59 @@ theorem entropy_le_gibbs_weight (I : Finset Ω) (p : Ω → ℝ) (f : Ω → A) 
   rw [show r (f w) = q (f w) / Z from rfl, Real.log_div (hq _ (hf w hw)).ne' hZ.ne']
   ring
 
+/-- A constant observation carries zero entropy, including for an empty
+support or vanishing total mass. -/
+theorem entropy_constant (I : Finset Ω) (p : Ω → ℝ) (a : A) :
+    entropy I p (fun _ => a) = 0 := by
+  rw [entropy_eq_alphabet _ _ _ {a} (fun _ _ => mem_singleton_self _)]
+  by_cases h : outputMass I p (fun _ => a) a = 0
+  · simp [massEntropy, h]
+  · simp [massEntropy, div_self h]
+
+/-- The entropy of a prefix is the sum of the successive conditional
+entropies, calculated with the original mass function. -/
+theorem entropy_prefix (I : Finset Ω) (p : Ω → ℝ) (e : Ω → ℕ → A)
+    (hp : ∀ w ∈ I, 0 ≤ p w) (m : ℕ) :
+    entropy I p (fun w (j : Fin m) => e w j) =
+      ∑ j ∈ range m, condEntropy I p (fun w => e w j) (fun w (k : Fin j) => e w k) := by
+  induction m with
+  | zero =>
+    rw [range_zero, sum_empty]
+    refine (entropy_eq_of_eq_on I p (g := fun _ (j : Fin 0) => j.elim0) ?_).trans
+      (entropy_constant I p _)
+    intro w hw
+    funext j
+    exact j.elim0
+  | succ n ih =>
+    rw [sum_range_succ, ← ih, ← entropy_joint _ _ _ _ hp]
+    apply entropy_eq_of_same_information _ _ _ _ hp
+    intro w _ w' _
+    constructor
+    · intro h
+      apply Prod.ext
+      · funext i
+        exact congrFun h i.castSucc
+      · exact congrFun h (Fin.last n)
+    · intro h
+      funext j
+      refine Fin.lastCases ?_ (fun i => ?_) j
+      · exact congrArg Prod.snd h
+      · exact congrFun (congrArg Prod.fst h) i
+
+/-- Re-encoding the past and the next letter by bijective observations on
+the support preserves conditional entropy. -/
+theorem condEntropy_eq_of_same_information (I : Finset Ω) (p : Ω → ℝ)
+    (f : Ω → A) (g : Ω → B) (f' : Ω → C) {D : Type*} (g' : Ω → D)
+    (hp : ∀ w ∈ I, 0 ≤ p w)
+    (hf : ∀ w ∈ I, ∀ z ∈ I, f w = f z ↔ f' w = f' z)
+    (hg : ∀ w ∈ I, ∀ z ∈ I, g w = g z ↔ g' w = g' z) :
+    condEntropy I p f g = condEntropy I p f' g' := by
+  have h₁ := entropy_joint I p f g hp
+  have h₂ := entropy_joint I p f' g' hp
+  have he := entropy_eq_of_same_information I p g g' hp hg
+  have hj := entropy_eq_of_same_information I p (fun w => (g w, f w)) (fun w => (g' w, f' w)) hp
+    (fun w hw z hz => by simp only [Prod.mk.injEq, hf w hw z hz, hg w hw z hz])
+  linarith only [h₁, h₂, he, hj]
+
 end
 end RationalSelfSimilarMeasures.FiniteInformation

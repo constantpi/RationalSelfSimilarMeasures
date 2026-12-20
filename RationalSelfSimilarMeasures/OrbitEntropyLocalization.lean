@@ -122,11 +122,11 @@ private theorem noncandidateConditionalEntropy_le_prediction {a b : ℕ} (ha : 0
 common rounded initial integer, the total expected conditional entropy
 outside the candidates is at most `ε * (E[k] + 1)`. The choice of `K` is
 uniform in the finite distribution, the length and the rounding. -/
-theorem noncandidate_conditional_entropy_le (subspace : External.SchlickeweiSubspaceTheorem)
+theorem noncandidate_conditional_entropy_uniform_le (subspace : External.SchlickeweiSubspaceTheorem)
     {a b : ℕ} (ha : 1 < a) (hab : a < b) (hc : a.Coprime b)
     (ε : ℝ) (hε : 0 < ε) :
     ∃ K : ℕ, ∀ (m : ℕ) (α : ℝ), (1 / 3 ≤ α ∧ α ≤ 2 / 3) →
-      ∀ (I : Finset Ω) (p : Ω → ℝ) (x : Ω → ℝ),
+      ∀ {Ω : Type u} (I : Finset Ω) (p : Ω → ℝ) (x : Ω → ℝ),
         (∀ ω ∈ I, 0 ≤ p ω) → (∑ ω ∈ I, p ω = 1) →
         let y (ω : Ω) := rounded ((b : ℝ) / a) α (x ω)
         (∀ ω ∈ I, ∀ ν ∈ I, y ω 0 = y ν 0) →
@@ -135,7 +135,7 @@ theorem noncandidate_conditional_entropy_le (subspace : External.SchlickeweiSubs
   classical
   have ha₀ : 0 < a := by omega
   obtain ⟨K, hK⟩ := noncandidate_prediction_cost_le subspace ha hab hc ε hε
-  refine ⟨K, fun m α hα I p x hp hpsum h₀ => ?_⟩
+  refine ⟨K, fun m α hα Ω I p x hp hpsum h₀ => ?_⟩
   let y (ω : Ω) := rounded ((b : ℝ) / a) α (x ω)
   let w (i : ℕ) (ω : Ω) := candidateWidth a b (y ω) m i
   let F (i : ℕ) (ω : Ω) := -Real.log (errorPrediction (a + b) (w i ω) (error a b (y ω) i))
@@ -160,5 +160,19 @@ theorem noncandidate_conditional_entropy_le (subspace : External.SchlickeweiSubs
     _ = _ := by
       simp_rw [mul_left_comm (p _), mul_add (p _), mul_one]
       rw [← mul_sum, sum_add_distrib, hpsum]
+
+/-- Equation (12) specialized to a fixed sample type. -/
+theorem noncandidate_conditional_entropy_le (subspace : External.SchlickeweiSubspaceTheorem)
+    {a b : ℕ} (ha : 1 < a) (hab : a < b) (hc : a.Coprime b)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ K : ℕ, ∀ (m : ℕ) (α : ℝ), (1 / 3 ≤ α ∧ α ≤ 2 / 3) →
+      ∀ (I : Finset Ω) (p : Ω → ℝ) (x : Ω → ℝ),
+        (∀ ω ∈ I, 0 ≤ p ω) → (∑ ω ∈ I, p ω = 1) →
+        let y (ω : Ω) := rounded ((b : ℝ) / a) α (x ω)
+        (∀ ω ∈ I, ∀ ν ∈ I, y ω 0 = y ν 0) →
+        (∑ i ∈ range m, noncandidateConditionalEntropy a b K m i I p y) ≤
+          ε * ((∑ ω ∈ I, p ω * (eventCount a b (y ω) 0 m : ℝ)) + 1) := by
+  obtain ⟨K, hK⟩ := noncandidate_conditional_entropy_uniform_le subspace ha hab hc ε hε
+  exact ⟨K, fun m α hα I => hK m α hα I⟩
 
 end RationalSelfSimilarMeasures.RoundedOrbit
