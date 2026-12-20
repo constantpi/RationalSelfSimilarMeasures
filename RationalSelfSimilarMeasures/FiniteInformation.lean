@@ -327,5 +327,166 @@ theorem condEntropy_eq_of_same_information (I : Finset Ω) (p : Ω → ℝ)
     (fun w hw z hz => by simp only [Prod.mk.injEq, hf w hw z hz, hg w hw z hz])
   linarith only [h₁, h₂, he, hj]
 
+/-- Homogeneity of the entropy of a finite observation. -/
+theorem entropy_scale (I : Finset Ω) (p : Ω → ℝ) (f : Ω → A) (c : ℝ) :
+    entropy I (fun w => c * p w) f = c * entropy I p f := by
+  unfold entropy
+  have h : outputMass I (fun w => c * p w) f = fun v => c * outputMass I p f v := by
+    funext v
+    exact (mul_sum ..).symm
+  rw [h, massEntropy_scale]
+
+/-- Splitting by one observation and conditioning within each fiber of
+that observation is equivalent to conditioning on the paired observation. -/
+theorem condEntropy_fibers (I : Finset Ω) (p : Ω → ℝ) (f : Ω → A) (g : Ω → B) (k : Ω → C) :
+    (∑ v ∈ I.image g, condEntropy (I.filter (fun w => g w = v)) p f k) =
+      condEntropy I p f (fun w => (g w, k w)) := by
+  let E (v : B) := I.filter (fun w => g w = v)
+  let J := I.image (fun w => (g w, k w))
+  unfold condEntropy
+  change _ = ∑ h ∈ J, entropy (I.filter (fun w => (g w, k w) = h)) p f
+  rw [← sum_fiberwise_of_maps_to (g := Prod.fst) (t := I.image g) (fun h hh => by
+    obtain ⟨w, hw, rfl⟩ := mem_image.mp hh
+    exact mem_image_of_mem g hw)]
+  refine sum_congr rfl fun v _ => ?_
+  have hJ : J.filter (fun h => h.1 = v) = (E v).image (fun w => (v, k w)) := by
+    ext h
+    rcases h with ⟨h₁, h₂⟩
+    simp only [J, E, mem_image, mem_filter, Prod.mk.injEq]
+    constructor
+    · rintro ⟨⟨w, hw, hg, hk⟩, hv⟩
+      exact ⟨w, ⟨hw, hg.trans hv⟩, hv.symm, hk⟩
+    · rintro ⟨w, ⟨hw, hv⟩, hh, hk⟩
+      exact ⟨⟨w, hw, hv.trans hh, hk⟩, hh.symm⟩
+  have hmap : (E v).image (fun w => (v, k w)) = ((E v).image k).image (Prod.mk v) := by
+    rw [image_image]
+    rfl
+  rw [hJ, hmap, sum_image (fun _ _ _ _ h => (Prod.mk.inj h).2)]
+  apply sum_congr rfl
+  intro h _
+  congr 1
+  ext w
+  simp only [mem_filter, Prod.mk.injEq, and_assoc]
+
+/-- The prefix chain rule with an initial observation known throughout. -/
+theorem condEntropy_prefix (I : Finset Ω) (p : Ω → ℝ) (e : Ω → ℕ → A)
+    (g : Ω → B) (hp : ∀ w ∈ I, 0 ≤ p w) (m : ℕ) :
+    condEntropy I p (fun w (j : Fin m) => e w j) g =
+      ∑ j ∈ range m, condEntropy I p (fun w => e w j) (fun w => (g w, fun k : Fin j => e w k)) := by
+  unfold condEntropy
+  have h (v : B) :
+      entropy (I.filter (fun w => g w = v)) p (fun w (j : Fin m) => e w j) =
+        ∑ j ∈ range m, condEntropy (I.filter (fun w => g w = v)) p
+          (fun w => e w j) (fun w (k : Fin j) => e w k) :=
+    entropy_prefix _ p e (fun w hw => hp w (mem_filter.mp hw).1) m
+  conv_lhs => simp only [h]
+  rw [sum_comm]
+  exact sum_congr rfl fun j _ => condEntropy_fibers I p (fun w => e w j) g (fun w (k : Fin j) => e w k)
+
+/-- Conditional entropy scales by the mass of the fiber when a normalized
+law is converted back to its original weights. -/
+theorem condEntropy_scale (I : Finset Ω) (p : Ω → ℝ) (f : Ω → A) (g : Ω → B) (c : ℝ) :
+    condEntropy I (fun w => c * p w) f g = c * condEntropy I p f g := by
+  simp only [condEntropy, entropy_scale, mul_sum]
+
+/-- For a conditioned window, the conditional contribution at local time
+`j` is the original increment at global time `l+j`. -/
+theorem condEntropy_window_fibers (I : Finset Ω) (p : Ω → ℝ) (e : Ω → ℕ → A)
+    (g : Ω → B) (hp : ∀ w ∈ I, 0 ≤ p w) (l j : ℕ) :
+    let past (w : Ω) := (g w, fun k : Fin l => e w k)
+    (∑ v ∈ I.image past, condEntropy (I.filter (fun w => past w = v)) p
+      (fun w => e w (l + j)) (fun w (k : Fin j) => e w (l + k))) =
+      condEntropy I p (fun w => e w (l + j)) (fun w => (g w, fun k : Fin (l + j) => e w k)) := by
+  dsimp only
+  rw [condEntropy_fibers]
+  refine condEntropy_eq_of_same_information _ _ _ _ _ _ hp (fun _ _ _ _ => Iff.rfl) ?_
+  intro w _ w' _
+  simp only [Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨hg, hleft⟩, hright⟩
+    refine ⟨hg, ?_⟩
+    funext i
+    by_cases hi : (i : ℕ) < l
+    · exact congrFun hleft ⟨i, hi⟩
+    · have ht : (i : ℕ) - l < j := by
+        apply Nat.lt_of_add_lt_add_left (show l + ((i : ℕ) - l) < l + j from ?_)
+        simpa only [Nat.add_sub_of_le (Nat.le_of_not_gt hi)] using i.isLt
+      have hh := congrFun hright ⟨(i : ℕ) - l, ht⟩
+      simpa only [Nat.add_sub_of_le (Nat.le_of_not_gt hi)] using hh
+  · rintro ⟨hg, h⟩
+    refine ⟨⟨hg, ?_⟩, ?_⟩
+    · funext i
+      exact congrFun h ⟨i, i.isLt.trans_le (Nat.le_add_right l j)⟩
+    · funext i
+      exact congrFun h ⟨l + i, Nat.add_lt_add_left i.isLt l⟩
+
+/-- Condition on the past before a window, then decompose the window's
+entropy into the full-history increments inside that window. -/
+theorem condEntropy_window (I : Finset Ω) (p : Ω → ℝ) (e : Ω → ℕ → A)
+    (g : Ω → B) (hp : ∀ w ∈ I, 0 ≤ p w) (l m : ℕ) :
+    condEntropy I p (fun w (j : Fin m) => e w (l + j)) (fun w => (g w, fun k : Fin l => e w k)) =
+      ∑ j ∈ range m, condEntropy I p (fun w => e w (l + j))
+        (fun w => (g w, fun k : Fin (l + j) => e w k)) := by
+  unfold condEntropy
+  simp_rw [entropy_prefix _ p (fun w j => e w (l + j))
+    (fun w hw => hp w (mem_filter.mp hw).1) m]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro j _
+  exact condEntropy_window_fibers I p e g hp l j
+
+/-- Apply a normalized finite-law bound in each fiber and average with its
+mass, preserving the global cost and conditioning the tail on that fiber. -/
+theorem condEntropy_le_of_normalized_fibers {ι : Type*} {D : ι → Type*}
+    (I : Finset Ω) (p : Ω → ℝ) (f : Ω → A) (g : Ω → B) (cost : Ω → ℝ)
+    (s : Finset ι) (d : ι → Ω → C) (k : (i : ι) → Ω → D i) (K : ℝ)
+    (hp : ∀ w ∈ I, 0 ≤ p w)
+    (h : ∀ v ∈ I.image g, ∀ q : Ω → ℝ,
+      let E := I.filter (fun w => g w = v)
+      (∀ w ∈ E, 0 ≤ q w) → (∑ w ∈ E, q w = 1) →
+      entropy E q f ≤ (∑ w ∈ E, q w * cost w) + K +
+        ∑ j ∈ s, condEntropy E q (d j) (k j)) :
+    condEntropy I p f g ≤ (∑ w ∈ I, p w * cost w) + (∑ w ∈ I, p w) * K +
+      ∑ j ∈ s, condEntropy I p (d j) (fun w => (g w, k j w)) := by
+  let E (v : B) := I.filter (fun w => g w = v)
+  let M (v : B) := ∑ w ∈ E v, p w
+  have hpt (v : B) (hv : v ∈ I.image g) :
+      entropy (E v) p f ≤ (∑ w ∈ E v, p w * cost w) + M v * K +
+        ∑ j ∈ s, condEntropy (E v) p (d j) (k j) := by
+    have hpE (w : Ω) (hw : w ∈ E v) := hp w (mem_filter.mp hw).1
+    by_cases hM : M v = 0
+    · have hzero (w : Ω) (hw : w ∈ E v) : p w = 0 :=
+        le_antisymm ((single_le_sum hpE hw).trans_eq hM) (hpE w hw)
+      have hcost : (∑ w ∈ E v, p w * cost w) = 0 := sum_eq_zero fun w hw => by rw [hzero w hw, zero_mul]
+      have he := entropy_le_log_card (E v) p f ((E v).image f) (fun w hw => mem_image_of_mem _ hw) hpE
+      change entropy (E v) p f ≤ M v * _ at he
+      rw [hM, zero_mul] at he
+      rw [hcost, hM, zero_mul, add_zero, zero_add]
+      exact he.trans (sum_nonneg fun j _ => condEntropy_nonneg _ _ _ _ hpE)
+    · let q (w : Ω) := p w / M v
+      have hM₀ : 0 < M v := lt_of_le_of_ne (sum_nonneg hpE) (Ne.symm hM)
+      have hq : (∑ w ∈ E v, q w) = 1 := by unfold q; rw [← sum_div]; exact div_self hM
+      have hh := h v hv q (fun w hw => div_nonneg (hpE w hw) hM₀.le) hq
+      have hqp : (fun w => M v * q w) = p := by
+        funext w
+        exact mul_div_cancel₀ (p w) hM
+      change entropy (E v) q f ≤ (∑ w ∈ E v, q w * cost w) + K +
+        ∑ j ∈ s, condEntropy (E v) q (d j) (k j) at hh
+      have hs := mul_le_mul_of_nonneg_left hh hM₀.le
+      have hqcost : M v * (∑ w ∈ E v, q w * cost w) = ∑ w ∈ E v, p w * cost w := by
+        simp only [mul_sum, ← mul_assoc, congrFun hqp]
+      rw [mul_add, mul_add, hqcost, ← entropy_scale (E v) q, mul_sum] at hs
+      simp_rw [← condEntropy_scale (E v) q, hqp] at hs
+      exact hs
+  have hs := sum_le_sum (s := I.image g) (fun v hv => hpt v hv)
+  rw [sum_add_distrib, sum_add_distrib, ← sum_mul, sum_comm (s := I.image g) (t := s)] at hs
+  have hmap : ∀ w ∈ I, g w ∈ I.image g := fun w hw => mem_image_of_mem _ hw
+  rw [sum_fiberwise_of_maps_to hmap (fun w => p w * cost w), sum_fiberwise_of_maps_to hmap p] at hs
+  have ht : (∑ j ∈ s, ∑ v ∈ I.image g, condEntropy (E v) p (d j) (k j)) =
+      ∑ j ∈ s, condEntropy I p (d j) (fun w => (g w, k j w)) :=
+    sum_congr rfl (fun j _ => condEntropy_fibers I p (d j) g (k j))
+  rw [ht] at hs
+  exact hs
+
 end
 end RationalSelfSimilarMeasures.FiniteInformation
