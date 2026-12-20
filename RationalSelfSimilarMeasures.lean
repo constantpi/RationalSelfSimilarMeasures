@@ -7,6 +7,7 @@ import RationalSelfSimilarMeasures.Necessary
 import RationalSelfSimilarMeasures.OrbitCandidates
 import RationalSelfSimilarMeasures.OrbitCostBound
 import RationalSelfSimilarMeasures.OrbitEventGrowth
+import RationalSelfSimilarMeasures.OrbitUniformGrowth
 import RationalSelfSimilarMeasures.PositiveMask
 import RationalSelfSimilarMeasures.PotentialSummation
 import RationalSelfSimilarMeasures.PrefixLaw

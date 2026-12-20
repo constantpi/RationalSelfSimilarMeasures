@@ -9,7 +9,7 @@
 | 範囲 | カーネル検証済み | 未証明の接続・評価 |
 | --- | --- | --- |
 | 第1節の純型性・第3節 | 自己相似分解と純型性、(1)–(6) の証明と臨界値での特異性。 | §3.6 の例と判定アルゴリズムは今回の対象外。 |
-| 第5–8節 | 衝突エントロピー率の評価、差分ブロックの最大質量、集約済みブロック値列の指数分離、丸め軌道の恒等式 (9)、候補位置の判定と個数、残差和 (13) と CRT シフト、§7.3 の総和可能性への接続、§8.2 のガウス積分、§8.3 の密度への接続。 | 補題6.1への部分空間定理の適用、(11)–(12)、(14)–(20)、正のマスクの正規化・小球評価の適用、(P)、(P) ⇒ (S)、(8)。 |
+| 第5–8節 | 衝突エントロピー率の評価、差分ブロックの最大質量、集約済みブロック値列の指数分離、丸め軌道の恒等式 (9)、補題6.1と式 (10)、候補位置の判定と個数、残差和 (13) と CRT シフト、§7.3 の総和可能性への接続、§8.2 のガウス積分、§8.3 の密度への接続。 | (11)–(12)、(14)–(20)、正のマスクの正規化・小球評価の適用、(P)、(P) ⇒ (S)、(8)。 |
 | 第13–15節 | シフト平均の修正版、通常窓の違反率の分散評価と相殺、有限 Gibbs 傾斜、期待値の級数からの概収束、可測な条件付き測度の混合による絶対連続性。 | (39)–(42)、通常窓の有限和評価と大区間への集計 (47)、ブロック分布の構成と (P′)、条件付きフーリエ積の評価 (58) および (38a)。 |
 
 第3.1節では任意の有理得点を一括で整数化し、ファイバーの濃度に一様上界 `C` を得た。`System.boundedConcatenationFibers_of_integral_scores` は、得点が整数で `[0,d]` に入る場合の `⌊d/(1-r)⌋+1` を与える。`System.entropy_rate_bounds` にこの定数を代入すると原資料の (1) になる。
@@ -31,8 +31,8 @@
 
 | 箇所 | Lean の主要定理 | 到達点 |
 | --- | --- | --- |
-| §6.1 | `RoundedOrbit.error_sum_identity`、`RoundedOrbit.pow_dvd_of_no_events`、`sparse_orbit_relation_trivial` | (9) と無誤差区間での可除性を証明した。部分空間定理の適用後に得る固定一次関係は、指数間隔の発散を使って排除できる。反例列から疎な項を抽出し、原始化した整数ベクトルに定理を適用する箇所が残る。 |
-| §6.1 (10) | `RoundedOrbit.eventCount_eventually_ge_mul_log` | 比例区間で任意の一様下界を取れることから、幾何区間を積み上げて対数より速い発散を導く。入力となる一様下界は補題6.1に当たる。 |
+| §6.1 | `RoundedOrbit.proportional_eventCount_unbounded` | (9) の指数差を部分列で固定または発散させ、固定差の項をまとめて相殺項を除く。残る項から整数ベクトルと一次独立な形式を作り、原始化と素点積の評価を経て部分空間定理を適用する。固定一次関係は `sparse_orbit_relation_trivial` で排除する。全項が相殺される場合は可除性と指数成長率の差で排除する。 |
+| §6.1 (10) | `RoundedOrbit.rounded_eventCount_eventually_ge_mul_log` | 補題6.1を `RoundedOrbit.eventCount_eventually_ge_mul_log` に接続した。比例区間と対数下界のどちらにも、始点と丸めパラメータに共通の閾値がある。 |
 | §6.2–6.3 | `RoundedOrbit.candidateWidth_eq_of_past_eq`、`RoundedOrbit.candidate_card_le`、`massEntropy_le_crossEntropy` | 候補幅を過去から決定できること、個数が \(2(K+1)(k+1)\) 以下であること、有限交差エントロピー評価を証明した。多重スケールでの充填数評価 (11) と、具体的な予測分布を使った (12) が残る。 |
 | §7.1–7.2 | `RoundedOrbit.sum_abs_residual_le`、`RoundedOrbit.exists_shifted_residuals`、`RoundedOrbit.eventCount_le_cost_add_one` | (13)、整数の合同条件とシフト後の残差の式、二次下界による誤差数の評価を証明した。独立コピーのエントロピー評価 (14)–(19)、右端からの分割と丸め境界の平均による (20) が残る。 |
 | §7.3 | `polynomial_bound_of_cell_entropy`、`singlePotentialSummability_of_eventCount_and_cell_entropy` | 各セルから費用の下限に近い代表点を選び、Gibbs 重みで (20) から多項式上界を得る。(10) による費用の下界と追加指数で級数を収束させる。定理は比例区間の下界と (20) の該当形を引数に取る。 |
@@ -55,7 +55,7 @@ Mathlib は `StableMatching` と同じコミット `0df444a360eaa60ab8c11dca51a8
 
 [ExternalResults.lean](RationalSelfSimilarMeasures/ExternalResults.lean) には、Mathlib のソース検索で該当する宣言を確認できなかった引用結果を、明示的な引数として受け取れる命題の形で置いた。次元定理と部分空間定理は原資料で使う設定に特化した。検証済みの証明の依存先は、上記の Mathlib の結果とリポジトリ内で証明した補題。
 
-- §6.1 の有理係数、変数と形式が同数の場合。 [Schlickewei の部分空間定理（Evertse 講義録 Theorem 1.1）](https://pub.math.leidenuniv.nl/~evertsejh/dio2011-padicsubspace.pdf)
+- §6.1 と (10) が明示的に受け取る。有理係数で変数と形式が同数の場合。原始化に使う最大公約数はモノミアル座標を割るため、選んだ素点のみで積公式が成り立つ。 [Schlickewei の部分空間定理（Evertse 講義録 Theorem 1.1）](https://pub.math.leidenuniv.nl/~evertsejh/dio2011-padicsubspace.pdf)
 - §8.1 の斉次・指数分離の次数 (q) の次元公式と小球評価。 [Shmerkin Theorem 6.2](https://arxiv.org/pdf/1609.07802#page=47)
   - 小球評価は引用元では開球で書かれている。より大きい指数を許容範囲内で選び、半径 \(h\) の閉球を半径 \(2h\) の開球で覆って吸収すると、Lean の閉区間の形が得られる。
 - §15.3 の固定縮小率・有限個のマスクの全シフトに対する停止経路下界。引用論文の一般のモデルからこの設定への適用手順は検証メモ §5.2 に対応する。 [Shmerkin–Usuki Corollary 5.5、Theorem 6.1](https://arxiv.org/html/2611.00962v1)

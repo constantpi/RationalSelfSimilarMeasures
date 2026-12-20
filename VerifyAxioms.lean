@@ -33,6 +33,11 @@ open RationalSelfSimilarMeasures
 
 -- Sections 6–8
 #print axioms RoundedOrbit.error_sum_identity
+#print axioms RoundedOrbit.extract_sparse_error_identity
+#print axioms RoundedOrbit.exists_primitive_factor
+#print axioms RoundedOrbit.sparse_orbit_subspace_contradiction
+#print axioms RoundedOrbit.proportional_eventCount_unbounded
+#print axioms RoundedOrbit.rounded_eventCount_eventually_ge_mul_log
 #print axioms RoundedOrbit.pow_dvd_of_no_events
 #print axioms sparse_orbit_relation_trivial
 #print axioms RoundedOrbit.eventCount_eventually_ge_mul_log

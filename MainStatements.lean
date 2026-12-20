@@ -26,6 +26,8 @@ open MeasureTheory RationalSelfSimilarMeasures
 
 -- Verified connections in §§6–8. The endpoint theorem below still requires (S).
 #check RoundedOrbit.error_sum_identity
+#check RoundedOrbit.proportional_eventCount_unbounded
+#check RoundedOrbit.rounded_eventCount_eventually_ge_mul_log
 #check RoundedOrbit.eventCount_eventually_ge_mul_log
 #check RoundedOrbit.candidate_card_le
 #check singlePotentialSummability_of_eventCount_and_cell_entropy
