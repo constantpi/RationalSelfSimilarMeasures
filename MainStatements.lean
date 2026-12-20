@@ -24,13 +24,18 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check SinglePotentialClaim
 #check TwoPotentialClaim
 
--- Verified connections in §§6–8. The endpoint theorem below still requires (S).
+-- Section 6, including the three uniform conclusions and the history-based candidate test.
 #check RoundedOrbit.error_sum_identity
 #check RoundedOrbit.proportional_eventCount_unbounded
 #check RoundedOrbit.rounded_eventCount_eventually_ge_mul_log
 #check RoundedOrbit.eventCount_eventually_ge_mul_log
 #check RoundedOrbit.candidate_card_le
 #check RoundedOrbit.noncandidate_event_log_sum_le
+#check RoundedOrbit.noncandidateConditionalEntropy
+#check RoundedOrbit.noncandidate_conditional_entropy_le
+#check RoundedOrbit.historyCandidate_card_le
+
+-- Verified connections in §§7–8.
 #check singlePotentialSummability_of_eventCount_and_cell_entropy
 #check singlePotentialGrowth_of_smallBall_comparison
 #check System.hasSquareIntegrableDensity_of_maskedDigitSummability

@@ -162,6 +162,35 @@ theorem massEntropy_le_crossEntropy {ι : Type*} (I : Finset ι) (p q : ι → �
   simp only [Real.negMulLog, Real.log_one, mul_zero, sub_zero, neg_mul, sum_neg_distrib]
   linarith only [hs]
 
+/-- A cross-entropy bound for a finite vector of nonnegative masses.
+An empty or zero-mass history contributes zero. -/
+theorem massEntropy_le_weighted_crossEntropy {ι : Type*} (I : Finset ι) (p q : ι → ℝ)
+    (hp : ∀ i ∈ I, 0 ≤ p i) (hq : ∀ i ∈ I, 0 < q i)
+    (hq₁ : ∑ i ∈ I, q i = 1) :
+    massEntropy I p ≤ ∑ i ∈ I, p i * (-Real.log (q i)) := by
+  let W := ∑ i ∈ I, p i
+  have hW : 0 ≤ W := sum_nonneg hp
+  by_cases h0 : W = 0
+  · have hz := (sum_eq_zero_iff_of_nonneg hp).mp h0
+    unfold massEntropy
+    simp only [sum_congr rfl (fun i hi => by rw [hz i hi, zero_mul] :
+      ∀ i ∈ I, p i * Real.log ((∑ i ∈ I, p i) / p i) = 0), sum_const_zero]
+    exact le_of_eq (sum_eq_zero (fun i hi => by rw [hz i hi, zero_mul])).symm
+  · let p' (i : ι) := W⁻¹ * p i
+    have hp' (i : ι) (hi : i ∈ I) : 0 ≤ p' i := mul_nonneg (inv_nonneg.mpr hW) (hp i hi)
+    have hs : ∑ i ∈ I, p' i = 1 := by
+      simp only [p', ← mul_sum]
+      exact inv_mul_cancel₀ h0
+    have hh := mul_le_mul_of_nonneg_left (massEntropy_le_crossEntropy I p' q hp' hq hs hq₁) hW
+    rw [massEntropy_scale, ← mul_assoc, mul_inv_cancel₀ h0, one_mul] at hh
+    refine hh.trans_eq ?_
+    have hsneg : -(∑ i ∈ I, p' i * Real.log (q i)) =
+        ∑ i ∈ I, p' i * (-Real.log (q i)) := by simp only [mul_neg, sum_neg_distrib]
+    rw [hsneg, mul_sum]
+    exact sum_congr rfl fun j _ => by
+      dsimp only [p']
+      rw [← mul_assoc, ← mul_assoc, mul_inv_cancel₀ h0, one_mul]
+
 /-- Combining mass vectors on the same set increases their total weighted entropy. -/
 theorem sum_massEntropy_le {ι κ : Type*} (I : Finset ι) (J : Finset κ) (p : ι → κ → ℝ)
     (hp : ∀ i ∈ I, ∀ j ∈ J, 0 ≤ p i j) :

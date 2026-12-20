@@ -47,6 +47,11 @@ open RationalSelfSimilarMeasures
 #print axioms FinitePacking.sum_card_le_of_multiscale_pairs
 #print axioms RoundedOrbit.rebase_eventWindow
 #print axioms RoundedOrbit.noncandidate_event_log_sum_le
+#print axioms RoundedOrbit.sum_errorPrediction
+#print axioms RoundedOrbit.noncandidate_prediction_mass_sum_le
+#print axioms RoundedOrbit.noncandidate_prediction_cost_le
+#print axioms RoundedOrbit.noncandidate_conditional_entropy_le
+#print axioms RoundedOrbit.historyCandidate_card_le
 #print axioms massEntropy_le_crossEntropy
 #print axioms RoundedOrbit.sum_abs_residual_le
 #print axioms RoundedOrbit.exists_shifted_residuals

@@ -7,6 +7,7 @@ import RationalSelfSimilarMeasures.Mixture
 import RationalSelfSimilarMeasures.Necessary
 import RationalSelfSimilarMeasures.OrbitCandidates
 import RationalSelfSimilarMeasures.OrbitCostBound
+import RationalSelfSimilarMeasures.OrbitEntropyLocalization
 import RationalSelfSimilarMeasures.OrbitEventGrowth
 import RationalSelfSimilarMeasures.OrbitPacking
 import RationalSelfSimilarMeasures.OrbitUniformGrowth

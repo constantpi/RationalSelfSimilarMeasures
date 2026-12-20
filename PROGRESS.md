@@ -9,7 +9,7 @@
 | 範囲 | カーネル検証済み | 未証明の接続・評価 |
 | --- | --- | --- |
 | 第1節の純型性・第3節 | 自己相似分解と純型性、(1)–(6) の証明と臨界値での特異性。 | §3.6 の例と判定アルゴリズムは今回の対象外。 |
-| 第5–8節 | 衝突エントロピー率の評価、差分ブロックの最大質量、集約済みブロック値列の指数分離、丸め軌道の恒等式 (9)、補題6.1と式 (10)、候補位置の判定と個数、式 (11)、残差和 (13) と CRT シフト、§7.3 の総和可能性への接続、§8.2 のガウス積分、§8.3 の密度への接続。 | (12)、(14)–(20)、正のマスクの正規化・小球評価の適用、(P)、(P) ⇒ (S)、(8)。 |
+| 第5–8節 | 衝突エントロピー率の評価、差分ブロックの最大質量、集約済みブロック値列の指数分離、丸め軌道の恒等式 (9)、補題6.1と式 (10)、候補位置の判定と個数、式 (11)–(12)、残差和 (13) と CRT シフト、§7.3 の総和可能性への接続、§8.2 のガウス積分、§8.3 の密度への接続。 | (14)–(20)、正のマスクの正規化・小球評価の適用、(P)、(P) ⇒ (S)、(8)。 |
 | 第13–15節 | シフト平均の修正版、通常窓の違反率の分散評価と相殺、有限 Gibbs 傾斜、期待値の級数からの概収束、可測な条件付き測度の混合による絶対連続性。 | (39)–(42)、通常窓の有限和評価と大区間への集計 (47)、ブロック分布の構成と (P′)、条件付きフーリエ積の評価 (58) および (38a)。 |
 
 第3.1節では任意の有理得点を一括で整数化し、ファイバーの濃度に一様上界 `C` を得た。`System.boundedConcatenationFibers_of_integral_scores` は、得点が整数で `[0,d]` に入る場合の `⌊d/(1-r)⌋+1` を与える。`System.entropy_rate_bounds` にこの定数を代入すると原資料の (1) になる。
@@ -34,7 +34,7 @@
 | §6.1 | `RoundedOrbit.proportional_eventCount_unbounded` | (9) の指数差を部分列で固定または発散させ、固定差の項をまとめて相殺項を除く。残る項から整数ベクトルと一次独立な形式を作り、原始化と素点積の評価を経て部分空間定理を適用する。固定一次関係は `sparse_orbit_relation_trivial` で排除する。全項が相殺される場合は可除性と指数成長率の差で排除する。 |
 | §6.1 (10) | `RoundedOrbit.rounded_eventCount_eventually_ge_mul_log` | 補題6.1を `RoundedOrbit.eventCount_eventually_ge_mul_log` に接続した。比例区間と対数下界のどちらにも、始点と丸めパラメータに共通の閾値がある。 |
 | §6.2 (11) | `RoundedOrbit.noncandidate_event_log_sum_le`、`FinitePacking.sum_card_le_of_multiscale_pairs`、`RoundedOrbit.rebase_eventWindow` | 候補幅を過去から決定し、整数基準列を引いて補題6.1を適用する。近くに別の印がある窓は有限充填数の差で数え、残りは互いに素な窓として数える。両方を集めて式 (11) の一様評価を得る。 |
-| §6.3 | `RoundedOrbit.candidateWidth_eq_of_past_eq`、`RoundedOrbit.candidate_card_le`、`massEntropy_le_crossEntropy` | 候補幅の事前判定、候補の個数上界、有限交差エントロピー評価を証明済み。具体的な予測分布を使った (12) が残る。 |
+| §6.3 (12) | `RoundedOrbit.noncandidate_conditional_entropy_le`、`RoundedOrbit.historyCandidate_card_le` | 過去ごとの質量ベクトルを使い、過去の質量がゼロなら寄与をゼロにする。非零誤差の符号化費用は (11) で抑え、ゼロ誤差の費用は各幅が一つの連続区間で高々二回現れることと逆二乗和で抑える。候補幅の事前判定と個数上界も過去による定式化に接続した。 |
 | §7.1–7.2 | `RoundedOrbit.sum_abs_residual_le`、`RoundedOrbit.exists_shifted_residuals`、`RoundedOrbit.eventCount_le_cost_add_one` | (13)、整数の合同条件とシフト後の残差の式、二次下界による誤差数の評価を証明した。独立コピーのエントロピー評価 (14)–(19)、右端からの分割と丸め境界の平均による (20) が残る。 |
 | §7.3 | `polynomial_bound_of_cell_entropy`、`singlePotentialSummability_of_eventCount_and_cell_entropy` | 各セルから費用の下限に近い代表点を選び、Gibbs 重みで (20) から多項式上界を得る。(10) による費用の下界と追加指数で級数を収束させる。定理は比例区間の下界と (20) の該当形を引数に取る。 |
 | §8.1 | `System.prefixDifferenceMass_le_collisionProbability`、`System.prefixDifferenceMass_zero` | マスク混合の前の差分法則は、ゼロで最大点質量 \(Q_\ell\) を達成する。完全重複は有限和の値ごとに合算して扱う。混合後の (21)、正のマスクの正規化と二次下界、間引きブロック系の構成と Shmerkin の定理の適用が残る。 |
@@ -42,6 +42,8 @@
 | §8.3 | `prod_le_exp_maskCost`、`System.hasSquareIntegrableDensity_of_maskedDigitSummability` | (S) を与えると、相加相乗平均、特性関数の自己相似式、周波数区間の総和から \(L^2\) 密度を得る。この接続の引用命題は `External.FiniteMeasureFourierCriterion`。 |
 
 `SinglePotentialClaim` と `CollisionEntropySufficiency` の証明は未完成。第13–15節の主張への依存は加えていない。§8.3 では Mathlib の特性関数の周波数規約を採用し、正の定数による周波数の拡大縮小を明示した。
+
+第6節の主定理はすべて証明済み。§6.1、(10)、(11)、(12) の引用定理の引数は `External.SchlickeweiSubspaceTheorem` 一つ。予測分布は実際の非零誤差を含む共通の有限整数範囲を使う。原資料の定義のうち `runStart`、`runCutoff`、`candidateWidth` の意味はそのまま。
 
 ## 検証メモの反映
 
