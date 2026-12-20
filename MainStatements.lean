@@ -45,6 +45,10 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check RoundedOrbit.shifted_residual_interaction_le
 #check FiniteInformation.entropy_integer_word_le
 
+-- Section 7.2, the rounding and dyadic phase averages.
+#check RoundedOrbit.exists_rounding_with_boundaryCount_le
+#check volume_dyadic_tail_le
+
 -- Verified connections in §§7–8.
 #check singlePotentialSummability_of_eventCount_and_cell_entropy
 #check singlePotentialGrowth_of_smallBall_comparison

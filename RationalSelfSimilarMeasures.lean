@@ -1,4 +1,5 @@
 import RationalSelfSimilarMeasures.CollisionMaskMass
+import RationalSelfSimilarMeasures.DyadicPhase
 import RationalSelfSimilarMeasures.FiberBound
 import RationalSelfSimilarMeasures.FiniteIndependentLaws
 import RationalSelfSimilarMeasures.FinitePacking
@@ -7,6 +8,7 @@ import RationalSelfSimilarMeasures.IntegerEntropyCode
 import RationalSelfSimilarMeasures.MaskedFourier
 import RationalSelfSimilarMeasures.Mixture
 import RationalSelfSimilarMeasures.Necessary
+import RationalSelfSimilarMeasures.OrbitBoundaryAverage
 import RationalSelfSimilarMeasures.OrbitCandidates
 import RationalSelfSimilarMeasures.OrbitCellEntropy
 import RationalSelfSimilarMeasures.OrbitCostBound

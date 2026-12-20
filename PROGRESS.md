@@ -41,7 +41,8 @@
 | §7.1 (17)、丸め差 | `RoundedOrbit.shifted_residual_interaction_le`、`RoundedOrbit.abs_round_sum_le`、`FiniteInformation.entropy_integer_word_le` | 後方の等比列を補った残差を各始点について先に固定し、独立なシフトの平均で相互作用を抑える。丸め差の点ごとの評価と、整数語の指数重みによる符号化を証明した。 |
 | §7.1 (18)–(19) | `RoundedOrbit.roundingDifference_entropy_le`、`RoundedOrbit.shifted_sum_entropy_le_of_growth` | 丸め差を指数重みで符号化する。後方の残差は境界層に入らず、後方の費用和は一様な定数で抑えられる。和を丸めた列と丸め差のエントロピーを足し、独立シフトで平均して (19) を得る。 |
 | §7.1 (14) | `RoundedOrbit.local_error_entropy_le` | (15) と (19) に、許容誤差と尾部の割合、候補幅、指数、長さの順で閾値を選んで適用する。コピー数は原資料の床関数を用いる。境界費用の係数は `ν` で、小さい長さは有限アルファベットで吸収する。 |
-| §7.2 の残り | `RoundedOrbit.eventCount_le_cost_add_one` | 費用の二次下界から誤差数を抑える評価を証明済み。右端からの分割と丸め境界の平均による (20) が残る。 |
+| §7.2 の平均評価 | `RoundedOrbit.exists_rounding_with_boundaryCount_le`、`volume_dyadic_tail_le` | 丸め境界を長さ `2η` 以下の区間で覆い、二次下界を使って有限分布に共通の丸めパラメータを選ぶ。最後の残差の費用は加法定数で処理する。右端から測った一つの位置について、尾部に含まれる位相の測度を `log₂(1+2τ)` で抑える。 |
+| §7.2 の残り | `RoundedOrbit.eventCount_le_cost_add_one` | 費用の二次下界から誤差数を抑える評価を証明済み。二進区間が全位置を分割すること、その区間数、各区間で過去を条件付けた (14) の総和と位相平均への接続、および (20) が残る。 |
 | §7.3 | `polynomial_bound_of_cell_entropy`、`singlePotentialSummability_of_eventCount_and_cell_entropy` | 各セルから費用の下限に近い代表点を選び、Gibbs 重みで (20) から多項式上界を得る。(10) による費用の下界と追加指数で級数を収束させる。定理は比例区間の下界と (20) の該当形を引数に取る。 |
 | §8.1 | `System.prefixDifferenceMass_le_collisionProbability`、`System.prefixDifferenceMass_zero` | マスク混合の前の差分法則は、ゼロで最大点質量 \(Q_\ell\) を達成する。完全重複は有限和の値ごとに合算して扱う。混合後の (21)、正のマスクの正規化と二次下界、間引きブロック系の構成と Shmerkin の定理の適用が残る。 |
 | §8.2 | `scaled_smallBall_of_coupling`、`gaussian_moment_le_of_smallBall`、`singlePotentialGrowth_of_smallBall_comparison` | 有限和と極限の結合で小球評価を移し、殻分解でガウスモーメントを評価する。Mathlib のガウス関数のフーリエ変換で、中心に一様な (P) を得る。実際の間引き系の有限法則と Fourier 比較をこの定理に渡す箇所が残る。 |
