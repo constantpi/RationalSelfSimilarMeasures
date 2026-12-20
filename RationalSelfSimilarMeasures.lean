@@ -1,5 +1,6 @@
 import RationalSelfSimilarMeasures.CollisionMaskMass
 import RationalSelfSimilarMeasures.FiberBound
+import RationalSelfSimilarMeasures.FinitePacking
 import RationalSelfSimilarMeasures.GaussianGrowth
 import RationalSelfSimilarMeasures.MaskedFourier
 import RationalSelfSimilarMeasures.Mixture
@@ -7,6 +8,7 @@ import RationalSelfSimilarMeasures.Necessary
 import RationalSelfSimilarMeasures.OrbitCandidates
 import RationalSelfSimilarMeasures.OrbitCostBound
 import RationalSelfSimilarMeasures.OrbitEventGrowth
+import RationalSelfSimilarMeasures.OrbitPacking
 import RationalSelfSimilarMeasures.OrbitUniformGrowth
 import RationalSelfSimilarMeasures.PositiveMask
 import RationalSelfSimilarMeasures.PotentialSummation

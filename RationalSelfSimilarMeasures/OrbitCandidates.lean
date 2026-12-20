@@ -88,7 +88,7 @@ theorem candidateWidth_eq_of_past_eq {a b : ℕ} (ha : 0 < a) {y y' : ℕ → �
   have hy := orbit_eq_of_past_eq ha h₀ h (runStart a b y' i) (runStart_le _ _ _ _)
   simp only [candidateWidth, runCutoff, hu, hy]
 
-private theorem runStart_eq_zero_or_event {a b : ℕ} (y : ℕ → ℤ) (i : ℕ) :
+theorem runStart_eq_zero_or_event {a b : ℕ} (y : ℕ → ℤ) (i : ℕ) :
     runStart a b y i = 0 ∨ ∃ j < i, error a b y j ≠ 0 ∧ runStart a b y i = j + 1 := by
   induction i with
   | zero => exact Or.inl rfl
@@ -142,5 +142,22 @@ theorem candidate_card_le {a b : ℕ} (hc : a.Coprime b) (y : ℕ → ℤ) (m K 
     _ ≤ B.card + B.card := Nat.add_le_add Finset.card_image_le Finset.card_image_le
     _ = 2 * (K + 1) * U.card := by rw [Finset.card_product, Finset.card_range]; ring
     _ ≤ _ := Nat.mul_le_mul_left _ (hE ▸ hU)
+
+theorem runCutoff_le {a b : ℕ} (y : ℕ → ℤ) {i m : ℕ} (hi : i ≤ m) :
+    runCutoff a b y m i ≤ m := by
+  have hu : runStart a b y i ≤ m := (runStart_le a b y i).trans hi
+  dsimp only [runCutoff]
+  have h := Nat.findGreatest_le (P := fun d => (a : ℤ) ^ d ∣ y (runStart a b y i))
+    (m - runStart a b y i)
+  omega
+
+/-- An earlier event forces the current run to start strictly after it. -/
+theorem lt_runStart_of_event {a b : ℕ} {y : ℕ → ℤ} {i j : ℕ}
+    (hij : i < j) (hi : error a b y i ≠ 0) : i < runStart a b y j :=
+  lt_of_not_ge fun h => hi (error_eq_zero_of_runStart_le h hij)
+
+theorem candidateWidth_le_horizon {a b : ℕ} (y : ℕ → ℤ) (m i : ℕ) (hi : i ≤ m) :
+    candidateWidth a b y m i ≤ m :=
+  (min_le_left _ _).trans ((Nat.sub_le ..).trans hi)
 
 end RationalSelfSimilarMeasures.RoundedOrbit

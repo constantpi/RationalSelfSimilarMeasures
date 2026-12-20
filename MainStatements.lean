@@ -30,6 +30,7 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check RoundedOrbit.rounded_eventCount_eventually_ge_mul_log
 #check RoundedOrbit.eventCount_eventually_ge_mul_log
 #check RoundedOrbit.candidate_card_le
+#check RoundedOrbit.noncandidate_event_log_sum_le
 #check singlePotentialSummability_of_eventCount_and_cell_entropy
 #check singlePotentialGrowth_of_smallBall_comparison
 #check System.hasSquareIntegrableDensity_of_maskedDigitSummability

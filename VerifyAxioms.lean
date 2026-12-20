@@ -43,6 +43,10 @@ open RationalSelfSimilarMeasures
 #print axioms RoundedOrbit.eventCount_eventually_ge_mul_log
 #print axioms RoundedOrbit.candidateWidth_eq_of_past_eq
 #print axioms RoundedOrbit.candidate_card_le
+#print axioms FinitePacking.packingNumber_antitone
+#print axioms FinitePacking.sum_card_le_of_multiscale_pairs
+#print axioms RoundedOrbit.rebase_eventWindow
+#print axioms RoundedOrbit.noncandidate_event_log_sum_le
 #print axioms massEntropy_le_crossEntropy
 #print axioms RoundedOrbit.sum_abs_residual_le
 #print axioms RoundedOrbit.exists_shifted_residuals
