@@ -158,6 +158,8 @@
 
 ## 外部定理の依存
 
+方針B Phase 2 の `schlickeweiSubspaceTheorem_of_source` は、Evertse 講義録（May 2011）Theorem 1.1 の有理係数・形式数と変数数が等しい場合を入力に取る。一般位置は一次独立性に一致し、有理係数行列の非零行列式は局所体への埋め込みで非零のまま。原始性、最大座標ノルム、各素点の積は既存の定義と一致し、空の有限素点集合では有限素点側の積が 1 になる。各真部分空間の双対零化部分空間から非零形式を選ぶ接続を Lean で証明した。
+
 方針B Phase 1 の `finiteMeasureFourierCriterion` は外部引数なしで証明済み。周波数変換した特性関数と $L^2$ 逆変換をシュワルツ試験関数で結び付ける。有限測度とルベーグ測度を支配する和測度の上で Radon–Nikodym 密度を比較し、逆変換の実部の正部分を `withDensity` の密度として得る。
 
 Mathlib は `StableMatching` と同じコミット `0df444a360eaa60ab8c11dca51a86af692955474`。Radon–Nikodym、独立積測度、Fekete の補題、Cayley–Hamilton、有理根定理を使用した。

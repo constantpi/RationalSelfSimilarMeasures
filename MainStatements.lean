@@ -3,6 +3,8 @@ import RationalSelfSimilarMeasures
 open MeasureTheory RationalSelfSimilarMeasures
 
 #check (finiteMeasureFourierCriterion : External.FiniteMeasureFourierCriterion)
+#check (schlickeweiSubspaceTheorem_of_source :
+  External.SchlickeweiSource → External.SchlickeweiSubspaceTheorem)
 
 -- Section 3. The comparison uses chi = log (b/a) and h = lim H(S_n)/n.
 #check (System.chi_lt_h_of_absolutelyContinuous :

@@ -3,6 +3,7 @@ import RationalSelfSimilarMeasures
 open RationalSelfSimilarMeasures
 
 #print axioms finiteMeasureFourierCriterion
+#print axioms schlickeweiSubspaceTheorem_of_source
 #print axioms exists_L2_schwartz_representation
 
 #print axioms System.chi_lt_h_of_absolutelyContinuous
