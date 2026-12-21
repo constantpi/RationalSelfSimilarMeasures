@@ -332,3 +332,8 @@ open MeasureTheory RationalSelfSimilarMeasures
       S.law ⟂ₘ volume ↔
         (S.a = 1 ∧ S.h < S.chi) ∨
         (1 < S.a ∧ S.h ≤ S.chi))
+
+-- Fixed-ratio Markov model and the strict stopping rule.
+#check FullShiftMarkov.model
+#check FixedRatioMarkovModel.stop_isLeast
+#check FixedRatioMarkovModel.orbitKernel_map_prefix

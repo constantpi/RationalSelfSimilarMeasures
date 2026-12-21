@@ -60,3 +60,4 @@ import RationalSelfSimilarMeasures.Truncation
 import RationalSelfSimilarMeasures.WindowVariance
 import RationalSelfSimilarMeasures.SchlickeweiSource
 import RationalSelfSimilarMeasures.SourceTheorems
+import RationalSelfSimilarMeasures.FixedRatioMarkov

@@ -245,3 +245,7 @@ open RationalSelfSimilarMeasures
 #print axioms rational_absolutelyContinuous_iff
 #print axioms rational_hasDensity_iff
 #print axioms rational_singular_iff
+
+#print axioms FullShiftMarkov.transition_finite
+#print axioms FixedRatioMarkovModel.stop_isLeast
+#print axioms FixedRatioMarkovModel.orbitKernel_map_prefix
