@@ -14,6 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+          use-mathlib-cache: true
       - name: Check Lean source coverage
         run: bash check-imports.sh
       - name: Check library axioms and unfinished proofs
