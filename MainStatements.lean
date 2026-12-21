@@ -5,6 +5,16 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check (finiteMeasureFourierCriterion : External.FiniteMeasureFourierCriterion)
 #check (schlickeweiSubspaceTheorem_of_source :
   External.SchlickeweiSource → External.SchlickeweiSubspaceTheorem)
+#check (External.shmerkinSmallBallBound_of_source :
+  External.ShmerkinTheorem62 → External.ShmerkinSmallBallBound)
+#check (collisionEntropySufficiency_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 → CollisionEntropySufficiency)
+#check (bernoulli_two_thirds_L2_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 →
+    HasSquareIntegrableDensity bernoulliTwoThirds)
+#check bernoulliConvolution_hasSquareIntegrableDensity_of_rat_of_sources
+#check bernoulliConvolution_absolutelyContinuous_of_rat_of_sources
+#check bernoulli_two_thirds_absolutelyContinuous_of_sources
 
 -- Section 3. The comparison uses chi = log (b/a) and h = lim H(S_n)/n.
 #check (System.chi_lt_h_of_absolutelyContinuous :

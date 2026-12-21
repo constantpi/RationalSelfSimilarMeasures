@@ -162,6 +162,8 @@
 
 方針B Phase 1 の `finiteMeasureFourierCriterion` は外部引数なしで証明済み。周波数変換した特性関数と $L^2$ 逆変換をシュワルツ試験関数で結び付ける。有限測度とルベーグ測度を支配する和測度の上で Radon–Nikodym 密度を比較し、逆変換の実部の正部分を `withDensity` の密度として得る。
 
+方針B Phase 3 の `External.shmerkinSmallBallBound_of_source` は Shmerkin v3 の Definition 6.1 と Theorem 6.2 の開球評価を既存の閉区間評価に接続する。多項式の係数に使う差は正質量の台から取り、有限 PMF の零質量の得点は法則と最大原子質量に寄与しない。語長 $N$ の分離を次数 $N-1$ の多項式に移す。指数に余裕を設け、半径を倍にした開球の評価から閉区間の定数 1 を得る。衝突エントロピー十分性と公平な有理ベルヌーイ畳み込みの密度・絶対連続性には原典版2入力の定理を追加済み。
+
 Mathlib は `StableMatching` と同じコミット `0df444a360eaa60ab8c11dca51a86af692955474`。Radon–Nikodym、独立積測度、Fekete の補題、Cayley–Hamilton、有理根定理を使用した。
 
 [ExternalResults.lean](RationalSelfSimilarMeasures/ExternalResults.lean) には、Mathlib のソース検索で該当する宣言を確認できなかった引用結果を、明示的な引数として受け取れる命題の形で置いた。次元定理と部分空間定理は原資料で使う設定に特化した。検証済みの証明の依存先は、上記の Mathlib の結果とリポジトリ内で証明した補題。

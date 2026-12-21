@@ -4,6 +4,12 @@ open RationalSelfSimilarMeasures
 
 #print axioms finiteMeasureFourierCriterion
 #print axioms schlickeweiSubspaceTheorem_of_source
+#print axioms External.shmerkinSmallBallBound_of_source
+#print axioms collisionEntropySufficiency_of_sources
+#print axioms bernoulli_two_thirds_L2_of_sources
+#print axioms bernoulliConvolution_hasSquareIntegrableDensity_of_rat_of_sources
+#print axioms bernoulliConvolution_absolutelyContinuous_of_rat_of_sources
+#print axioms bernoulli_two_thirds_absolutelyContinuous_of_sources
 #print axioms exists_L2_schwartz_representation
 
 #print axioms System.chi_lt_h_of_absolutelyContinuous

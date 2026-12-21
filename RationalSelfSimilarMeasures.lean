@@ -59,3 +59,4 @@ import RationalSelfSimilarMeasures.ThinnedBlock
 import RationalSelfSimilarMeasures.Truncation
 import RationalSelfSimilarMeasures.WindowVariance
 import RationalSelfSimilarMeasures.SchlickeweiSource
+import RationalSelfSimilarMeasures.SourceTheorems
