@@ -4,8 +4,8 @@ import Mathlib.Topology.Metrizable.Basic
 
 /-! Fixed-ratio Markov coding and the finite-menu full-shift transition. -/
 
-open MeasureTheory ProbabilityTheory Set Filter
-open scoped ENNReal
+open MeasureTheory ProbabilityTheory Set Filter Finset Preorder
+open scoped ENNReal Classical
 
 namespace RationalSelfSimilarMeasures
 
@@ -123,6 +123,77 @@ def stoppedKernel (M : FixedRatioMarkovModel X) (m : ℕ) :
     Kernel X ((i : Finset.Iic (M.stop m)) → X) :=
   M.prefixKernel (M.stop m)
 
+/-- On a singleton prefix, extending by a state multiplies the prefix
+probability by the transition probability from its last state. -/
+theorem prefixKernel_singleton_succ [MeasurableSingletonClass X]
+    (M : FixedRatioMarkovModel X) (n : ℕ) (x : X)
+    (z : (i : Finset.Iic (n+1)) → X) :
+    (M.prefixKernel (n+1) x) {z} =
+      (M.prefixKernel n x) {Preorder.frestrictLe₂ (π := fun _ => X) (Nat.le_succ n) z} *
+        (M.transition (z ⟨n, Finset.mem_Iic.mpr (Nat.le_succ n)⟩))
+          {z ⟨n+1, Finset.mem_Iic.mpr le_rfl⟩} := by
+  let z₀ := frestrictLe₂ (π := fun _ => X) (Nat.le_succ n) z
+  let z₁ := z ⟨n+1, Finset.mem_Iic.mpr le_rfl⟩
+  let z' : Finset.Ioc n (n+1) → X := Finset.restrict₂ (π := fun _ : ℕ => X) Ioc_subset_Iic_self z
+  let hist : (i : Finset.Iic 0) → X := fun _ => x
+  let κ := M.historyKernel
+  let glue := MeasurableEquiv.IicProdIoc (X := fun _ => X) (Nat.le_succ n)
+  let last := MeasurableEquiv.piSingleton (X := fun _ => X) n
+  have hglue : glue ⁻¹' {z} = {z₀} ×ˢ {z'} := by
+    rw [singleton_prod_singleton]
+    ext w
+    change glue.toEquiv w = z ↔ w = glue.toEquiv.symm z
+    exact glue.toEquiv.eq_symm_apply.symm
+  have hlast : last ⁻¹' {z'} = {z₁} := by
+    ext w
+    change last.toEquiv w = z' ↔ w = last.toEquiv.symm z'
+    exact last.toEquiv.eq_symm_apply.symm
+  change (Kernel.partialTraj (X := fun _ => X) κ 0 (n+1) hist) {z} =
+    (Kernel.partialTraj (X := fun _ => X) κ 0 n hist) {z₀} *
+      (M.transition (z₀ ⟨n, Finset.mem_Iic.mpr le_rfl⟩)) {z₁}
+  rw [Kernel.partialTraj_succ_of_le (Nat.zero_le n), ← MeasurableEquiv.coe_IicProdIoc (Nat.le_succ n),
+    Kernel.map_apply' _ glue.measurable _ (MeasurableSet.singleton _), hglue,
+    Kernel.comp_apply' _ _ _ (MeasurableSet.prod (MeasurableSet.singleton _) (MeasurableSet.singleton _))]
+  have hη (w : (i : Finset.Iic n) → X) :
+      ((Kernel.id ×ₖ ((κ n).map last)) w) ({z₀} ×ˢ {z'}) =
+        ({z₀} : Set _).indicator
+          (fun _ => (M.transition (z₀ ⟨n, Finset.mem_Iic.mpr le_rfl⟩)) {z₁}) w := by
+    rw [Kernel.prod_apply_prod, Kernel.map_apply' _ last.measurable _ (MeasurableSet.singleton _), hlast]
+    by_cases hw : w = z₀
+    · subst w
+      simp [κ, historyKernel, Kernel.id_apply]
+    · simp [hw, Kernel.id_apply, Measure.dirac_apply' _ (MeasurableSet.singleton _)]
+  change (∫⁻ w, ((Kernel.id ×ₖ ((κ n).map last)) w) ({z₀} ×ˢ {z'})
+    ∂(Kernel.partialTraj (X := fun _ => X) κ 0 n hist)) = _
+  simp_rw [hη]
+  rw [lintegral_indicator_const (MeasurableSet.singleton _), mul_comm]
+
+/-- The mass of a specified finite trajectory is the product of its
+successive transition probabilities, provided it starts at the chosen state. -/
+theorem prefixKernel_singleton [MeasurableSingletonClass X]
+    (M : FixedRatioMarkovModel X) (x : X) (z : ℕ → X) (n : ℕ) :
+    (M.prefixKernel n x) {frestrictLe (π := fun _ => X) n z} =
+      Set.indicator ({x} : Set X) (fun _ => (1 : ℝ≥0∞)) (z 0) *
+        ∏ j ∈ Finset.range n, M.transition (z j) {z (j+1)} := by
+  classical
+  induction n with
+  | zero =>
+    unfold prefixKernel
+    rw [Kernel.comap_apply, Kernel.partialTraj_self, Kernel.id_apply,
+      Measure.dirac_apply' _ (MeasurableSet.singleton _)]
+    have hinit : (fun _ : Finset.Iic 0 => x) = frestrictLe (π := fun _ => X) 0 z ↔ z 0 = x := by
+      constructor
+      · intro h
+        exact (congrFun h ⟨0, Finset.mem_Iic.mpr le_rfl⟩).symm
+      · intro h
+        funext t
+        have ht : (t : ℕ) = 0 := Nat.eq_zero_of_le_zero (Finset.mem_Iic.mp t.property)
+        exact (by change x = z t; rw [ht, h])
+    simp only [Set.indicator, Set.mem_singleton_iff, hinit, Pi.one_apply, Finset.range_zero, Finset.prod_empty, mul_one]
+  | succ n ih =>
+    rw [prefixKernel_singleton_succ, Finset.prod_range_succ, ← mul_assoc]
+    exact congrArg (fun v => v * M.transition (z n) {z (n+1)}) ih
+
 end
 end FixedRatioMarkovModel
 
@@ -189,6 +260,26 @@ instance : IsMarkovKernel (transition menu) := by
   intro x
   exact Measure.isProbabilityMeasure_map ((measurable_next_from menu x).aemeasurable)
 
+/-- A transition between prescribed states is zero unless the menu
+coordinate shifts, and otherwise is exactly the next digit's mass. -/
+theorem transition_singleton (x y : State menu) :
+    transition menu x {y} =
+      if y.1 = shift menu x.1 then digitLaw menu (x.1 0) y.2 else 0 := by
+  classical
+  change (((digitLaw menu (x.1 0)).toMeasure).map (next menu x)) {y} = _
+  rw [Measure.map_apply (measurable_next_from menu x) (MeasurableSet.singleton _)]
+  split_ifs with h
+  · have he : next menu x ⁻¹' ({y} : Set (State menu)) = {y.2} := by
+      ext d
+      change (shift menu x.1, d) = (y.1, y.2) ↔ d = y.2
+      simp [h]
+    rw [he, PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)]
+  · have he : next menu x ⁻¹' ({y} : Set (State menu)) = ∅ := by
+      ext d
+      change (shift menu x.1, d) = (y.1, y.2) ↔ False
+      exact ⟨fun he => h (congrArg Prod.fst he).symm, False.elim⟩
+    rw [he, measure_empty]
+
 /-- The full-shift transition is supported on the finitely many possible
 new digits. -/
 theorem transition_finite (x : State menu) :
@@ -220,6 +311,170 @@ def model (r : ℝ) (hr : 0 < r) (hr' : r < 1) : FixedRatioMarkovModel (State me
   ratio := r
   ratio_pos := hr
   ratio_lt_one := hr'
+
+/-- The deterministic menu sequence at time `n`. -/
+def shiftBy (ω : ℕ → Fin menu.card) (n : ℕ) : ℕ → Fin menu.card :=
+  fun i => ω (n + i)
+
+private theorem shift_shiftBy (ω : ℕ → Fin menu.card) (n : ℕ) :
+    shift menu (shiftBy menu ω n) = shiftBy menu ω (n+1) := by
+  funext i
+  dsimp [shift, shiftBy]
+  congr 1
+  omega
+
+/-- A sequence of new digits gives a trajectory with the original
+starting state at coordinate zero. -/
+def path (x : State menu) (w : ℕ → Fin D.card) : ℕ → State menu
+  | 0 => x
+  | n+1 => (shiftBy menu x.1 (n+1), w n)
+
+private theorem path_first (x : State menu) (w : ℕ → Fin D.card) (n : ℕ) :
+    (path menu x w n).1 = shiftBy menu x.1 n := by
+  cases n with
+  | zero => funext i; simp [path, shiftBy]
+  | succ n => rfl
+
+/-- The product uses the new digit at each transition, keeping the
+deterministic initial state separate. -/
+theorem prefixKernel_path_probability {r : ℝ} (hr : 0 < r) (hr' : r < 1)
+    (x : State menu) (w : ℕ → Fin D.card) (n : ℕ) :
+    ((model menu r hr hr').prefixKernel n x)
+      {frestrictLe (π := fun _ => State menu) n (path menu x w)} =
+      ∏ j ∈ Finset.range n, digitLaw menu (x.1 j) (w j) := by
+  rw [FixedRatioMarkovModel.prefixKernel_singleton]
+  simp only [path, indicator_of_mem (mem_singleton x), one_mul]
+  refine Finset.prod_congr rfl fun j _ => ?_
+  change transition menu (path menu x w j) {(shiftBy menu x.1 (j+1), w j)} = _
+  rw [transition_singleton]
+  simp only [path_first, shift_shiftBy, shiftBy, Nat.add_zero, if_true]
+
+/-- If a finite trajectory has positive mass, its menu coordinate at
+every time is the corresponding deterministic shift of the initial menu. -/
+theorem prefixKernel_positive_menu {r : ℝ} (hr : 0 < r) (hr' : r < 1)
+    (x : State menu) (z : ℕ → State menu) {n : ℕ}
+    (hz : 0 < ((model menu r hr hr').prefixKernel n x)
+      {frestrictLe (π := fun _ => State menu) n z}) :
+    ∀ j ≤ n, (z j).1 = shiftBy menu x.1 j := by
+  classical
+  rw [FixedRatioMarkovModel.prefixKernel_singleton] at hz
+  have hstart : z 0 = x := by
+    by_contra hn
+    simp only [Set.indicator, Set.mem_singleton_iff, if_neg hn, zero_mul, lt_self_iff_false] at hz
+  have hshift (j : ℕ) (hj : j < n) : (z (j+1)).1 = shift menu (z j).1 := by
+    by_contra hn
+    have hzero : (model menu r hr hr').transition (z j) {z (j+1)} = 0 := by
+      exact (transition_singleton menu (z j) (z (j+1))).trans (if_neg hn)
+    rw [Finset.prod_eq_zero (Finset.mem_range.mpr hj) hzero, mul_zero] at hz
+    exact (lt_irrefl _ hz)
+  intro j
+  induction j with
+  | zero =>
+    intro _
+    rw [hstart]
+    funext i; simp [shiftBy]
+  | succ j ih =>
+    intro hj
+    rw [hshift j hj, ih (Nat.le_of_lt hj), shift_shiftBy]
+
+private def filledWord (x : State menu) {n : ℕ} (w : Fin n → Fin D.card) (j : ℕ) :
+    Fin D.card := if h : j < n then w ⟨j,h⟩ else x.2
+
+private def wordPrefix (x : State menu) {n : ℕ} (w : Fin n → Fin D.card) :
+    (i : Finset.Iic n) → State menu :=
+  frestrictLe (π := fun _ => State menu) n (path menu x (filledWord menu x w))
+
+private theorem measurable_path (x : State menu) : Measurable (path menu x) := by
+  apply measurable_pi_lambda
+  intro j
+  cases j with
+  | zero => exact measurable_const
+  | succ j => exact measurable_const.prodMk (measurable_pi_apply j)
+
+private theorem preimage_wordPrefix (x : State menu) {n : ℕ} (w : Fin n → Fin D.card) :
+    (fun a => frestrictLe (π := fun _ => State menu) n (path menu x a)) ⁻¹' {wordPrefix menu x w} =
+      Set.pi (↑(Finset.range n) : Set ℕ) (fun j => {filledWord menu x w j}) := by
+  ext a
+  simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_pi, Finset.mem_coe, Finset.mem_range]
+  constructor
+  · intro h j hj
+    exact congrArg Prod.snd (congrFun h ⟨j+1, Finset.mem_Iic.mpr hj⟩)
+  · intro h
+    funext j
+    rcases j with ⟨j, hj⟩
+    cases j with
+    | zero => rfl
+    | succ j =>
+      have hj' : j < n := Finset.mem_Iic.mp hj
+      exact congrArg (fun d => (shiftBy menu x.1 (j+1), d)) (h j hj')
+
+/-- The infinite product law for successive new digits. -/
+def independentDigits (x : State menu) : Measure (ℕ → Fin D.card) :=
+  Measure.infinitePi (fun i => (digitLaw menu (x.1 i)).toMeasure)
+
+private theorem independent_prefix_same_mass (x : State menu) {n : ℕ}
+    (w : Fin n → Fin D.card) {r : ℝ} (hr : 0 < r) (hr' : r < 1) :
+    ((independentDigits menu x).map
+      (fun a => frestrictLe (π := fun _ => State menu) n (path menu x a))) {wordPrefix menu x w} =
+        ((model menu r hr hr').prefixKernel n x) {wordPrefix menu x w} := by
+  have hm : Measurable (fun a => frestrictLe (π := fun _ => State menu) n (path menu x a)) :=
+    (measurable_frestrictLe n).comp (measurable_path menu x)
+  rw [Measure.map_apply hm (MeasurableSet.singleton _), preimage_wordPrefix, independentDigits, Measure.infinitePi_pi,
+    wordPrefix, prefixKernel_path_probability]
+  · refine Finset.prod_congr rfl fun j _ => ?_
+    exact PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton _)
+  · intro j _
+    exact MeasurableSet.singleton _
+
+/-- The prescribed product law and the Markov law give the same finite
+prefix marginal. Equality on singletons in the supported finite image
+suffices because both sides are probability measures. -/
+theorem prefixKernel_eq_independent (x : State menu) (n : ℕ) {r : ℝ} (hr : 0 < r) (hr' : r < 1) :
+    (model menu r hr hr').prefixKernel n x =
+      (independentDigits menu x).map
+        (fun a => frestrictLe (π := fun _ => State menu) n (path menu x a)) := by
+  classical
+  let Y := (i : Finset.Iic n) → State menu
+  let P := (model menu r hr hr').prefixKernel n x
+  let F (a : ℕ → Fin D.card) : Y := frestrictLe (π := fun _ => State menu) n (path menu x a)
+  let Q := (independentDigits menu x).map F
+  let A : Finset Y := Finset.univ.image (wordPrefix menu x (n := n))
+  have hF : Measurable F := (measurable_frestrictLe n).comp (measurable_path menu x)
+  have hA (a : ℕ → Fin D.card) : F a ∈ A := by
+    refine Finset.mem_image.mpr ⟨fun j => a j, Finset.mem_univ _, ?_⟩
+    have hw : F a ∈ ({wordPrefix menu x (fun j : Fin n => a j)} : Set Y) := by
+      change a ∈ F ⁻¹' {wordPrefix menu x (fun j : Fin n => a j)}
+      rw [preimage_wordPrefix]
+      intro j hj
+      simp [filledWord, Finset.mem_range.mp hj]
+    exact hw.symm
+  have : IsProbabilityMeasure (independentDigits menu x) := by unfold independentDigits; infer_instance
+  have hQ₁ : Q (A : Set Y) = 1 := by
+    change ((independentDigits menu x).map F) (A : Set Y) = 1
+    rw [Measure.map_apply hF (Finset.measurableSet _),
+      show F ⁻¹' (↑A : Set Y) = univ from eq_univ_of_forall hA]
+    exact measure_univ
+  have hAtom (z : Y) (hz : z ∈ A) : Q {z} = P {z} := by
+    obtain ⟨w, _, rfl⟩ := Finset.mem_image.mp hz
+    exact independent_prefix_same_mass menu x w hr hr'
+  have : IsProbabilityMeasure Q := Measure.isProbabilityMeasure_map hF.aemeasurable
+  have hQa : (A : Set Y) =ᵐ[Q] (univ : Set Y) :=
+    (ae_eq_univ_iff_measure_eq (Finset.measurableSet A).nullMeasurableSet).mpr (hQ₁.trans measure_univ.symm)
+  change P = Q
+  symm
+  apply Measure.eq_of_le_of_measure_univ_eq _ (by simp)
+  refine Measure.le_iff.mpr fun B hB => ?_
+  let A' := A.filter fun z => z ∈ B
+  have hA' : (A' : Set Y) = (A : Set Y) ∩ B := by ext z; simp [A']
+  calc
+    Q B = Q (A' : Set Y) := by
+      rw [hA']
+      simpa only [Set.univ_inter] using
+        (measure_congr (hQa.inter (Filter.EventuallyEq.rfl : B =ᵐ[Q] B))).symm
+    _ = P (A' : Set Y) := by
+      rw [← sum_measure_singleton, ← sum_measure_singleton]
+      exact Finset.sum_congr rfl fun z hz => hAtom z (Finset.mem_filter.mp hz).1
+    _ ≤ P B := measure_mono (by rw [hA']; exact inter_subset_right)
 
 end
 end FullShiftMarkov

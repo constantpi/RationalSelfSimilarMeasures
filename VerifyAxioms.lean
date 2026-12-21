@@ -249,3 +249,6 @@ open RationalSelfSimilarMeasures
 #print axioms FullShiftMarkov.transition_finite
 #print axioms FixedRatioMarkovModel.stop_isLeast
 #print axioms FixedRatioMarkovModel.orbitKernel_map_prefix
+#print axioms FixedRatioMarkovModel.prefixKernel_singleton
+#print axioms FullShiftMarkov.prefixKernel_path_probability
+#print axioms FullShiftMarkov.prefixKernel_eq_independent
