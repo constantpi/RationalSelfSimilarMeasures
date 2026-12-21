@@ -1,0 +1,22 @@
+name: Lean verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - name: Check Lean source coverage
+        run: bash check-imports.sh
+      - name: Check library axioms and unfinished proofs
+        run: bash check-axioms.sh
+      - name: Check public theorem types and print their axioms
+        run: bash check-main-theorem.sh

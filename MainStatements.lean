@@ -8,13 +8,19 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check (External.shmerkinSmallBallBound_of_source :
   External.ShmerkinTheorem62 → External.ShmerkinSmallBallBound)
 #check (collisionEntropySufficiency_of_sources :
-  External.SchlickeweiSource → External.ShmerkinTheorem62 → CollisionEntropySufficiency)
+  External.SchlickeweiSource → External.ShmerkinTheorem62 →
+    ∀ S : System, S.chi < S.h₂ → HasSquareIntegrableDensity S.law)
 #check (bernoulli_two_thirds_L2_of_sources :
   External.SchlickeweiSource → External.ShmerkinTheorem62 →
     HasSquareIntegrableDensity bernoulliTwoThirds)
-#check bernoulliConvolution_hasSquareIntegrableDensity_of_rat_of_sources
-#check bernoulliConvolution_absolutelyContinuous_of_rat_of_sources
-#check bernoulli_two_thirds_absolutelyContinuous_of_sources
+#check (bernoulliConvolution_hasSquareIntegrableDensity_of_rat_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 →
+    ∀ {r : ℚ}, (1 / 2 : ℚ) < r → r < 1 → HasSquareIntegrableDensity (bernoulliConvolution (r : ℝ)))
+#check (bernoulliConvolution_absolutelyContinuous_of_rat_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 →
+    ∀ {r : ℚ}, (1 / 2 : ℚ) < r → r < 1 → bernoulliConvolution (r : ℝ) ≪ volume)
+#check (bernoulli_two_thirds_absolutelyContinuous_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 → bernoulliTwoThirds ≪ volume)
 
 -- Section 3. The comparison uses chi = log (b/a) and h = lim H(S_n)/n.
 #check (System.chi_lt_h_of_absolutelyContinuous :
@@ -356,10 +362,18 @@ open MeasureTheory RationalSelfSimilarMeasures
   External.ShmerkinUsukiSource → External.ShmerkinUsukiStoppedPathBound)
 
 -- The three-input forms of the Shannon and all-rational results.
-#check shannonEntropySufficiency_of_sources
-#check entropyDensityEquivalence_of_sources
-#check absolutelyContinuous_iff_chi_lt_h_of_sources
-#check singular_iff_h_le_chi_of_sources
+#check (shannonEntropySufficiency_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 → External.ShmerkinUsukiSource →
+    ∀ S : System, S.chi < S.h → S.HasDensity)
+#check (entropyDensityEquivalence_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 → External.ShmerkinUsukiSource →
+    ∀ S : System, S.chi < S.h ↔ S.HasDensity)
+#check (absolutelyContinuous_iff_chi_lt_h_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 → External.ShmerkinUsukiSource →
+    ∀ S : System, S.law ≪ volume ↔ S.chi < S.h)
+#check (singular_iff_h_le_chi_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 → External.ShmerkinUsukiSource →
+    ∀ S : System, S.law ⟂ₘ volume ↔ S.h ≤ S.chi)
 #check (rational_absolutelyContinuous_iff_of_sources :
   External.SchlickeweiSource → External.ShmerkinTheorem62 → External.ShmerkinUsukiSource →
     ∀ S : RationalSystem, S.law ≪ volume ↔
