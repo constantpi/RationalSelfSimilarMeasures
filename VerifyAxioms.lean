@@ -252,3 +252,5 @@ open RationalSelfSimilarMeasures
 #print axioms FixedRatioMarkovModel.prefixKernel_singleton
 #print axioms FullShiftMarkov.prefixKernel_path_probability
 #print axioms FullShiftMarkov.prefixKernel_eq_independent
+#print axioms FullShiftMarkov.orbitKernel_eq_independent
+#print axioms FullShiftMarkov.lawKernel_eq_seriesLaw

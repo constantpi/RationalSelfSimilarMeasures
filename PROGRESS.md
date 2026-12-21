@@ -166,7 +166,7 @@
 
 方針B Phase 4 では、固定縮小率の Markov 軌道核と有限メニューの全シフト遷移を構成済み。状態空間のコンパクト距離化可能性と Borel 構造、有限分岐、軌道和の可測性、厳密な停止条件と床プラス1の式、無限軌道の有限周辺法則を証明した。`FixedRatioMarkovModel.prefixKernel_singleton` は接頭辞の単点質量を遷移確率の積で表し、`FullShiftMarkov.prefixKernel_path_probability` は全シフトの場合の積公式を与える。`FullShiftMarkov.prefixKernel_eq_independent` は、独立な得点列を状態列に写した分布と Markov 接頭辞分布が各有限時刻で一致することを示す。
 
-無限軌道分布の照合では `Kernel.isProjectiveLimit_trajFun` の一意性を適用する際の `whnf` がタイムアウトした。既存の `orbitKernel_map_prefix` と有限周辺分布の等式を、無限積上の測度の一意性で接続する部分が未完了。そこから得る無限和の押し出し測度の同定、停止経路のエネルギーと端点数、アフィン写像下での最悪スペクトルの一致も残る。Phase 5 の指数分離の移行および Shmerkin–Usuki 原典版を使う最終定理の接続は未着手。
+`FullShiftMarkov.orbitKernel_eq_independent` は有限周辺分布からの一意性で無限軌道分布を同定する。従来のタイムアウトは、軌道測度の有限射影を直接射影族に採用して解消した。`FullShiftMarkov.lawKernel_eq_seriesLaw` は初期得点を含む軌道の符号化測度を、独立級数の法則のアフィン像として同定する。停止経路のエネルギーと端点数、アフィン写像下での最悪スペクトルの一致が残る。Phase 5 の指数分離の移行および Shmerkin–Usuki 原典版を使う最終定理の接続は未着手。
 
 Mathlib は `StableMatching` と同じコミット `0df444a360eaa60ab8c11dca51a86af692955474`。Radon–Nikodym、独立積測度、Fekete の補題、Cayley–Hamilton、有理根定理を使用した。
 

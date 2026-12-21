@@ -117,6 +117,28 @@ theorem orbitKernel_map_prefix (M : FixedRatioMarkovModel X) (n : ℕ) (x : X) :
     rw [Kernel.comap_apply, Kernel.comap_apply]
     exact Kernel.traj_map_frestrictLe_apply (X := fun _ => X) (κ := M.historyKernel) 0 n (fun _ => x)
 
+/-- A measure on sequences is determined by the finite prefix marginals
+of the initialized orbit law. -/
+theorem orbitKernel_eq_of_map_prefix (M : FixedRatioMarkovModel X) (x : X)
+    (ν : Measure (ℕ → X))
+    (hν : ∀ n, ν.map (Preorder.frestrictLe n) = M.prefixKernel n x) :
+    M.orbitKernel x = ν := by
+  let P (I : Finset ℕ) : Measure (I → X) := (M.orbitKernel x).map I.restrict
+  have hP : ∀ I, IsFiniteMeasure (P I) := fun _ => Measure.isFiniteMeasure_map _ _
+  have horbit : IsProjectiveLimit (M.orbitKernel x) P := fun I => rfl
+  have hother : IsProjectiveLimit ν P := by
+    intro I
+    let n := I.sup id
+    have hI : I ⊆ Finset.Iic n := I.subset_Iic_sup_id
+    change ν.map I.restrict = (M.orbitKernel x).map I.restrict
+    rw [← Finset.restrict₂_comp_restrict (π := fun _ => X) hI,
+      ← Measure.map_map (Finset.measurable_restrict₂ hI) (Finset.measurable_restrict _),
+      ← Measure.map_map (Finset.measurable_restrict₂ hI) (Finset.measurable_restrict _)]
+    change (ν.map (Preorder.frestrictLe n)).map _ =
+      ((M.orbitKernel x).map (Preorder.frestrictLe n)).map _
+    rw [hν n, M.orbitKernel_map_prefix]
+  exact horbit.unique hother
+
 /-- For a constant contraction the stopped law is the fixed-time prefix
 law at the first strict crossing of the scale. -/
 def stoppedKernel (M : FixedRatioMarkovModel X) (m : ℕ) :
@@ -475,6 +497,85 @@ theorem prefixKernel_eq_independent (x : State menu) (n : ℕ) {r : ℝ} (hr : 0
       rw [← sum_measure_singleton, ← sum_measure_singleton]
       exact Finset.sum_congr rfl fun z hz => hAtom z (Finset.mem_filter.mp hz).1
     _ ≤ P B := measure_mono (by rw [hA']; exact inter_subset_right)
+
+/-- The full Markov orbit law is the independent digit law mapped to
+state sequences starting from the prescribed initial state. -/
+theorem orbitKernel_eq_independent (x : State menu) {r : ℝ}
+    (hr : 0 < r) (hr' : r < 1) :
+    (model menu r hr hr').orbitKernel x = (independentDigits menu x).map (path menu x) := by
+  apply (model menu r hr hr').orbitKernel_eq_of_map_prefix
+  intro n
+  rw [Measure.map_map (measurable_frestrictLe n) (measurable_path menu x)]
+  exact (prefixKernel_eq_independent menu x n hr hr').symm
+
+/-- The sequence of score laws read from a full-shift state. -/
+def environment (x : State menu) (j : ℕ) : PMF D := ((finLabels menu).symm (x.1 j)).val
+
+theorem environment_mem (x : State menu) : environment menu x ∈ External.fullShift menu :=
+  fun j => ((finLabels menu).symm (x.1 j)).property
+
+theorem environment_surj (p : ℕ → PMF D) (hp : p ∈ External.fullShift menu) :
+    ∃ x : State menu, environment menu x = p := by
+  let d : D := (p 0).support_nonempty.some
+  exact ⟨(fun j => finLabels menu ⟨p j, hp j⟩, finLabels D d), by
+    funext j
+    simp [environment]
+  ⟩
+
+private theorem independentDigits_decode (x : State menu) :
+    (independentDigits menu x).map (fun a j => (finLabels D).symm (a j)) =
+      Measure.infinitePi (fun j => (environment menu x j).toMeasure) := by
+  unfold independentDigits
+  have hdec : Measurable ((finLabels D).symm : Fin D.card → D) := measurable_of_finite _
+  rw [Measure.infinitePi_map_pi _ (fun _ => hdec)]
+  congr 1
+  funext j
+  rw [PMF.toMeasure_map _ _ hdec]
+  unfold digitLaw environment
+  rw [PMF.map_comp]
+  simpa using PMF.map_id (((finLabels menu).symm (x.1 j)).val)
+
+/-- The time-zero digit translates the series, and the next digit enters
+with coefficient `r`. -/
+theorem orbitCode_path (x : State menu) (a : ℕ → Fin D.card) {r : ℝ}
+    (hr : 0 < r) (hr' : r < 1) :
+    (model menu r hr hr').orbitCode (path menu x a) =
+      digit menu x + r * ∑' j : ℕ, r ^ j * (((finLabels D).symm (a j) : D) : ℚ) := by
+  let M := model menu r hr hr'
+  have h := (M.summable_norm_orbitCode (path menu x a)).of_norm.tsum_eq_zero_add
+  change M.orbitCode _ = _
+  rw [FixedRatioMarkovModel.orbitCode, h, ← tsum_mul_left]
+  congr 1
+  · simp [M, model, path]
+  · congr 1
+    funext j
+    change r ^ (j+1) * (((finLabels D).symm (a j) : D) : ℚ) = _
+    rw [pow_succ]
+    ring
+
+/-- Under full-shift transitions the measure at a state is the independent
+series law translated by the starting digit and contracted by `r`. -/
+theorem lawKernel_eq_seriesLaw (x : State menu) {r : ℝ} (hr : 0 < r) (hr' : r < 1) :
+    (model menu r hr hr').lawKernel x =
+      (External.seriesLaw D r (environment menu x)).map (fun y => digit menu x + r * y) := by
+  let M := model menu r hr hr'
+  let dec (a : ℕ → Fin D.card) (j : ℕ) : D := (finLabels D).symm (a j)
+  let code (a : ℕ → D) : ℝ := ∑' j : ℕ, r ^ j * ((a j : ℚ) : ℝ)
+  have hdec : Measurable dec := by
+    exact measurable_pi_lambda _ (fun j => (measurable_of_finite _).comp (measurable_pi_apply j))
+  have hcode : Measurable code :=
+    Measurable.tsum fun j => measurable_const.mul ((measurable_of_finite (fun d : D => ((d : ℚ) : ℝ))).comp (measurable_pi_apply j))
+  have haff : Measurable (fun y : ℝ => digit menu x + r * y) :=
+    measurable_const.add (measurable_const.mul measurable_id)
+  change (M.orbitKernel.map M.orbitCode) x = _
+  rw [Kernel.map_apply _ M.measurable_orbitCode, orbitKernel_eq_independent menu x hr hr',
+    Measure.map_map M.measurable_orbitCode (measurable_path menu x)]
+  change _ = (((Measure.infinitePi (fun j => (environment menu x j).toMeasure)).map code).map _)
+  rw [← independentDigits_decode menu x, Measure.map_map haff hcode,
+    Measure.map_map (haff.comp hcode) hdec]
+  congr 1
+  funext a
+  exact orbitCode_path menu x a hr hr'
 
 end
 end FullShiftMarkov

@@ -340,3 +340,5 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check FixedRatioMarkovModel.prefixKernel_singleton
 #check FullShiftMarkov.prefixKernel_path_probability
 #check FullShiftMarkov.prefixKernel_eq_independent
+#check FullShiftMarkov.orbitKernel_eq_independent
+#check FullShiftMarkov.lawKernel_eq_seriesLaw
