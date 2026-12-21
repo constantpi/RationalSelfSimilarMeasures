@@ -62,3 +62,5 @@ import RationalSelfSimilarMeasures.SchlickeweiSource
 import RationalSelfSimilarMeasures.SourceTheorems
 import RationalSelfSimilarMeasures.FixedRatioMarkov
 import RationalSelfSimilarMeasures.StoppedSeparation
+import RationalSelfSimilarMeasures.DyadicAffineEnergy
+import RationalSelfSimilarMeasures.ShmerkinUsukiSource

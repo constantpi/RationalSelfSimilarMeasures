@@ -70,6 +70,25 @@ theorem summable_norm_orbitCode (M : FixedRatioMarkovModel X) (z : ℕ → X) :
   rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg M.ratio_pos.le _), Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (hC _) (pow_nonneg M.ratio_pos.le _)
 
+/-- A single geometric bound contains every orbit code, uniformly in
+the initial state and in the orbit. -/
+theorem exists_bound_orbitCode (M : FixedRatioMarkovModel X) :
+    ∃ B : ℝ, ∀ z, |M.orbitCode z| ≤ B := by
+  obtain ⟨C, hC⟩ := M.bounded_digit
+  refine ⟨C / (1 - M.ratio), fun z => ?_⟩
+  have hg := (summable_geometric_of_lt_one M.ratio_pos.le M.ratio_lt_one).mul_right C
+  calc
+    |M.orbitCode z| ≤ ∑' n, ‖M.ratio ^ n * M.digit (z n)‖ := by
+      simpa only [Real.norm_eq_abs, orbitCode] using
+        norm_tsum_le_tsum_norm (M.summable_norm_orbitCode z)
+    _ ≤ ∑' n, M.ratio ^ n * C := (M.summable_norm_orbitCode z).tsum_le_tsum
+      (fun n => by
+        rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg M.ratio_pos.le _), Real.norm_eq_abs]
+        exact mul_le_mul_of_nonneg_left (hC _) (pow_nonneg M.ratio_pos.le _)) hg
+    _ = C / (1 - M.ratio) := by
+      rw [tsum_mul_right, tsum_geometric_of_lt_one M.ratio_pos.le M.ratio_lt_one]
+      ring
+
 private theorem ratio_pow_lt_dyadic_iff (M : FixedRatioMarkovModel X) (m n : ℕ) :
     M.ratio ^ n < (1 / 2 : ℝ) ^ m ↔
       (m : ℝ) * Real.log 2 / Real.log (1 / M.ratio) < (n : ℝ) := by
