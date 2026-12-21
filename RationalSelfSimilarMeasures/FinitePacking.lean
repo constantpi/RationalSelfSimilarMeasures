@@ -6,7 +6,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
 
-/-! The finite packing argument of audit §2.1. -/
+/-! The multiscale packing argument in [Predicting candidate positions](../PROOF.md#predicting-candidate-positions). -/
 
 open Finset
 
@@ -211,7 +211,7 @@ private theorem card_interval_le_mul {ι : Type*} (I : Finset ι) (x : ι → �
     exact (card_le_card hsub).trans ((card_union_le L R).trans
       ((Nat.add_le_add ih (hD t)).trans_eq (Nat.succ_mul _ _).symm))
 
-/-- The dyadic form of the multiscale packing estimate in audit §2.1.
+/-- The dyadic form of the multiscale packing estimate used for (11) and (45).
 The interval count includes multiplicity, as can the indexed list of
 pairs. The starting exponent may be negative. -/
 theorem sum_card_dyadic_pairs_le {ι : Type*} {c C : ℝ} (hc : 0 < c) (hcC : c ≤ C) :

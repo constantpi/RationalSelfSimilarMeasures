@@ -6,11 +6,10 @@ import Mathlib.Topology.Instances.Real.Lemmas
 /-!
 # Section 14 (Phase 1): Normal-Window Integral Cost and Finite-Sum Averaging
 
-This module formalizes Audit §4.1–4.2 (Lemmas (A), (B), (C)) together with the
-width-1 cell entropy bound for a fixed environment word `w : Fin L → Bool`.
+This module proves the finite-window estimates in [Averaging the ordinary-window cost](../PROOF.md#averaging-the-ordinary-window-cost)
+and the width-1 cell entropy bound for a fixed environment word.
 
-The finite-sum averaging avoids weak convergence, stationary limits, and the
-pointwise ergodic theorem from §§14.1 and 14.7 of `rational-self-similar-ac.md`,
+The finite-sum averaging uses a telescoping variance bound
 and relies solely on `TwoPotentialGrowth` (P′) without assuming
 `SinglePotentialGrowth` (P) for `G true` alone.
 -/
@@ -368,7 +367,7 @@ theorem windowFrac_mul_eq_avg (U : ℕ → Bool) (k T i : ℕ) :
   unfold windowFrac
   rw [windowTrueCount_mul, Nat.cast_sum, Nat.cast_mul, ← sum_div, div_div, mul_comm (T : ℝ) (k : ℝ)]
 
-/-- **Audit Lemma (A)**: For fixed `T ≥ 1` and `ρ > 0`, there is a multiple `L = k * T`
+/-- **Finite-window estimate (A)**: For fixed `T ≥ 1` and `ρ > 0`, there is a multiple `L = k * T`
 such that for every finite word `U` of any length `m`, the average of `P_L(U[i, i+L))`
 over normal windows `f_L(i) ≤ d₁` is bounded by `ρ m + C_* (B_T(U) - B_L(U))`. -/
 theorem normalWindowCost_windowSum_le {β d₀ θ C_G : ℝ} (hβ : 0 < β)
@@ -648,7 +647,7 @@ theorem sum_offsetWindowStarts (m : ℕ) {L : ℕ} (hL : 0 < L) (f : ℕ → ℝ
     have h0 : (m - r) / L = 0 := Nat.div_eq_of_lt (by omega)
     simp [offsetWindowStarts, h0]
 
-/-- **Audit Lemma (B)**: Offset-averaged normal-window cost when each subwindow's actual
+/-- **Estimate (B)**: Offset-averaged normal-window cost when each subwindow's actual
 environment `W i` differs from the fixed auxiliary word `U[i, i+L)` in at most `R₀` sites. -/
 theorem normalWindowCost_offsetAvg_le {β d₀ θ C_G : ℝ} (hβ : 0 < β)
     (hd₀θ : d₀ < θ) {G : Bool → ℝ → ℝ} (hG : ∀ b, Potential (G b))
@@ -743,7 +742,7 @@ theorem normalWindowCost_offsetAvg_le {β d₀ θ C_G : ℝ} (hβ : 0 < β)
     rw [if_neg hLm] at hA'
     exact add_nonneg hA' (by positivity)
 
-/-- **Audit Lemma (C)**: Given `ρ > 0`, `J ≥ 1`, and a minimum length `L_min`, there is a
+/-- **Finite-window estimate (C)**: Given `ρ > 0`, `J ≥ 1`, and a minimum length `L_min`, there is a
 finite sequence of `J` window lengths `Ls : Fin J → ℕ` (all `≥ L_min`) whose telescoping
 average kills the variance term to `C_* / J` uniformly over all `m` and `U`. -/
 theorem exists_windowLengths_avg_le {β d₀ θ C_G : ℝ} (hβ : 0 < β)

@@ -168,7 +168,7 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check RoundedOrbit.expected_neg_log_ref_event_le_kl_add_entropy
 #check RoundedOrbit.expected_exceptionFamily_le
 
--- Section 14: finite-sum replacement Lemmas (A)–(C) (Audit §4), Eqs (50)–(57),
+-- Section 14: finite-window estimates (A)–(C), Eqs (50)–(57),
 -- Eq (47), and TwoPotentialClaim.
 #check RoundedOrbit.normalWindowCost
 #check RoundedOrbit.normalWindowCost_windowSum_le

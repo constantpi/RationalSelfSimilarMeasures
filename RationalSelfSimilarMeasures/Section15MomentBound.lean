@@ -13,7 +13,7 @@ $$
   \right] < \infty.
 $$
 This uses Equation (47) (`RoundedOrbit.twoPotential_floor_condEntropy_le` from Section 14),
-Gibbs tilting over both cells and environments (Audit §5.3), and the uniform logarithmic
+Gibbs tilting over both cells and environments (see [Small moments of conditional Fourier integrals](../PROOF.md#small-moments-of-conditional-fourier-integrals)), and the uniform logarithmic
 lower bound from Equation (10) (`RoundedOrbit.rounded_eventCount_eventually_ge_mul_log`).
 -/
 

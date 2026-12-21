@@ -3,9 +3,7 @@ import RationalSelfSimilarMeasures.Section13Prediction
 /-!
 # Section 13.3 (Stage 1): Exception Intervals, Marks, and Multiscale Bound (43)
 
-This module formalizes the first stage of Section 13.3 of
-`rational-self-similar-ac.md` (with the audit correction of §2.2 using
-`max (group size) (neighbor count)`):
+This module proves the empty-scale estimate (43) in [Information in exceptional windows](../PROOF.md#information-in-exceptional-windows):
 
 1. Exception intervals (`isEnvException`, `hasHeavyInfo`, `isExceptionInterval`)
    and canonical maximum-cardinality disjoint exception families
@@ -567,7 +565,7 @@ theorem empty_scale_harmonic_pointwise_le {a b A : ℕ} (ha : 1 < a) (hab : a < 
     have hinfo_grp := sum_truncSelfInfo_ge_of_markSubset hB hδ hp hL hV hgrp_sub hgrp_in
     have hinfo_nb := sum_truncSelfInfo_ge_of_markSubset hB hδ hp hL hV hnb_sub hnb_in
     have h40 := truncSelfInfo_window_pointwise_le (B := B) ha hab hc hA hA2 hs1 ht_le_n hα I p x hp ht_cw
-    -- Audit §2.2: use `max` of the two lower bounds; `C_star = 2 C` absorbs `C log(s + 1)`.
+    -- Use `max` of the two lower bounds; `C_star = 2 C` absorbs `C log(s + 1)`.
     have hmax_le : δ * (L : ℝ) * max ((Grp s c).card : ℝ) (neighborCount P c s : ℝ) ≤
         ∑ j ∈ range (2 ^ s), truncSelfInfo a b n K B I p y (t + j) w := by
       rw [mul_max_of_nonneg _ _ (by positivity)]

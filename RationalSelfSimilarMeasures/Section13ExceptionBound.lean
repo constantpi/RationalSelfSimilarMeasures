@@ -4,8 +4,7 @@ import RationalSelfSimilarMeasures.Gibbs
 /-!
 # Section 13.3 (Stage 4): Large Deviations, Relative Entropy, and Equation (42)
 
-This module completes the formalization of Section 13 of
-`rational-self-similar-ac.md`, proving **Equation (42)**:
+This module proves **Equation (42)** in [Information in exceptional windows](../PROOF.md#information-in-exceptional-windows):
 
 1. **Reference Bernoulli product distribution and `D_n`**:
    - `bernoulliProductMass p₀ n ω = ∏ j : Fin n, if ω j then p₀ else 1 - p₀`

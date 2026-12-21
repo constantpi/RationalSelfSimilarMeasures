@@ -17,7 +17,7 @@ This module provides two foundational ingredients for Section 15.2:
    - strictly positive weight on every score,
    - nonnegative integer scores containing `0` whose greatest common divisor is `1`.
 
-2. **Rényi entropy rate and Equation (31) (Audit §5.1)**:
+2. **Rényi entropy rate and Equation (31)** (see [Block parameters and the two conditional masks](../PROOF.md#block-parameters-and-the-two-conditional-masks)):
    For `1 < q`, defines `Q_n(q) = ∑_s q_n(s)^q` and `h_q`, proves Equation (31) from the
    existing uniform concatenation fiber bound, proves `lim_{q → 1⁺} (-log Q_n(q))/(q-1) = H_n`,
    and deduces that for any `c₀ < S.h`, the exception probability
@@ -507,9 +507,9 @@ theorem exists_normalized_system (S : System) (hh : S.chi < S.h) :
     have hS₁ : S₁.law ≪ volume := S₁.absolutelyContinuous_of_affineScores hc_ne t hS'
     rwa [S.supportSystem_law] at hS₁
 
-/-! ### Part 2: Rényi entropy rate, Equation (31), and Audit §5.1 typicality bound -/
+/-! ### Part 2: Rényi entropy rate, Equation (31), and typicality bound (33) -/
 
-/-- Order-`q` power sum `Q_n(q) = ∑_s q_n(s)^q` of §11. -/
+/-- Order-`q` power sum `Q_n(q) = ∑_s q_n(s)^q` used in the proof of (33). -/
 def renyiPower (S : System) (q : ℝ) (n : ℕ) : ℝ :=
   ∑ x ∈ S.prefixValues n, (S.prefixMass n x) ^ q
 
@@ -804,7 +804,7 @@ theorem exceptionProb_le_one (S : System) (c₀ : ℝ) (k : ℕ) :
   rw [← S.sum_prefixMass k]
   exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun x _ _ => S.prefixMass_nonneg k x)
 
-/-- **Audit §5.1**: For any `c₀ < S.h`, the exception probability `Pr(q_k(S_k) > exp(-c₀ k))`
+/-- For any `c₀ < S.h`, the exception probability `Pr(q_k(S_k) > exp(-c₀ k))`
 tends to `0` exponentially fast, proved directly from Equation (31) without Kingman's theorem. -/
 theorem exceptionProb_tendsto_zero (S : System) {c₀ : ℝ} (hc₀ : c₀ < S.h) :
     Tendsto (S.exceptionProb c₀) atTop (𝓝 0) := by

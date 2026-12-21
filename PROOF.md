@@ -252,9 +252,15 @@ $$
 $$
 The full thinned sum couples to $W_m$ within $Lr^m$ by using the same digits, including any incomplete final block. In shells $j\le R|W_m|<j+1$, the probability is at most $C_\epsilon((j+C)/R)^{1-\epsilon}$ by the small-ball bound, enlarged trivially for large radii. Summing against $e^{-\pi j^2}$ bounds the right side by $C'_\epsilon R^\epsilon$, uniformly in $v$. This is (P).
 
-For $0\le z\le1$, weighted arithmetic-geometric mean gives $(1-\delta)z+\delta\ge z^{1-\delta}$. Put $\gamma=(1-\delta)^{-1}-1$. On the band $t=\beta^{n-1}x$ with $1\le x\le\beta$, independence and omission of Fourier factors of modulus at most one bound $|\widehat\mu(t)|^2$ by $e^{-(1+\gamma)F_n(x)}$, in the normalized frequency scale. Sum the band integrals using (S); bounded frequencies and reflection give the rest. Constant rescaling of frequency preserves $L^2$, and the finite-measure Fourier argument below supplies the density. For fair binary digits, clearing denominators and reducing modulo $b$ determines the last digit from the sum, and induction determines the entire word. Thus $Q_n=2^{-n}$ and for rational $1/2<r<1$ we have $h_2>\chi$. [CollisionSufficiency.lean](RationalSelfSimilarMeasures/CollisionSufficiency.lean) · [BernoulliConvolution.lean](RationalSelfSimilarMeasures/BernoulliConvolution.lean)
+For $0\le z\le1$, weighted arithmetic-geometric mean gives $(1-\delta)z+\delta\ge z^{1-\delta}$. Put $\gamma=(1-\delta)^{-1}-1$. On the band $t=\beta^{n-1}x$ with $1\le x\le\beta$, independence and omission of Fourier factors of modulus at most one bound $|\widehat\mu(t)|^2$ by $e^{-(1+\gamma)F_n(x)}$, in the normalized frequency scale. Sum the band integrals using (S); bounded frequencies and reflection give the rest. Constant rescaling of frequency preserves $L^2$, and the finite-measure Fourier argument below supplies the density.
+
+#### Fair binary digits
+
+Clearing denominators and reducing modulo $b$ determines the last digit from the sum, and induction determines the entire word. Thus $Q_n=2^{-n}$ and for rational $1/2<r<1$ we have $h_2>\chi$. The collision-entropy criterion gives an $L^2$ density throughout that range, including $r=2/3$. [CollisionSufficiency.lean](RationalSelfSimilarMeasures/CollisionSufficiency.lean) · [BernoulliConvolution.lean](RationalSelfSimilarMeasures/BernoulliConvolution.lean)
 
 ### Information in exceptional windows
+
+The collision-entropy argument is now complete. To use the weaker hypothesis $h>\chi$, we will condition on block types and bound the information carried by blocks with unusually large point masses. This requires the following extension of the rounded-orbit estimates.
 
 For the rest of the orbit argument let $(x,\omega)$ have any finite joint law with $1\le x\le\beta$ and $\omega\in\{0,1\}^n$. Let $\pi$ be the Bernoulli law of parameter $0<p<1$, used as reference, and take $\alpha$ uniform and independent. Put
 $$

@@ -2,7 +2,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Probability.IdentDistrib
 import Mathlib.Algebra.Order.Group.MinMax
 
-/-! The cancellation of the density-log difference needed in §3.2. -/
+/-! The cancellation of the density-log difference in
+[Strict necessity and the noninteger boundary](../PROOF.md#strict-necessity-and-the-noninteger-boundary). -/
 
 open Filter Topology MeasureTheory ProbabilityTheory
 

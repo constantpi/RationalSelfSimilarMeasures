@@ -7,8 +7,8 @@ import RationalSelfSimilarMeasures.Targets
 /-!
 # Section 14 (Phase 5b): Global Dyadic Assembly, Parameter Order, Equation (47), and `TwoPotentialClaim`
 
-This module completes the Lean 4 formalization of Section 14 of
-`rational-self-similar-ac.md` using the finite-sum alternative proof of Audit §4:
+This module proves the global entropy estimate (47) in [The two-potential estimate](../PROOF.md#the-two-potential-estimate)
+using finite-window averaging:
 
 1. **Global entropy increment bound (`sum_orbitEntropyIncrement_le_distSqCost`)**:
    Using Equation (39) (`truncSelfInfo_loss_le_of_alpha`), `candidate_card_le`, and
@@ -22,9 +22,9 @@ This module completes the Lean 4 formalization of Section 14 of
    `range n`, avoiding any sorting or monotonicity boilerplate.
 4. **Global fixed-parameter bound (`global_twoPotential_fixed_params_le`)**:
    Combines Equation (50), dyadic splitting, `macro_klPenalizedEntropy_le_of_windowLengths`,
-   Audit §3.2 global subadditivity (`sum_macroMaxExceptionCard_le`), and a single global
+   global subadditivity (`sum_macroMaxExceptionCard_le`), and a single global
    `α`-average applying Section 13's Equations (39) and (42) once.
-5. **Audit §4.3 parameter selection, Equation (47), and `twoPotentialClaim_of_subspace`**:
+5. **parameter selection, Equation (47), and `twoPotentialClaim_of_subspace`**:
    Selects `τ, ε → K, B, D_cand → R₀ → δ, η' → ν, ζ → ρ, J_len → L_min → Ls` in strict
    non-circular order to make `E_err ≤ σ * c_quad`, proving `TwoPotentialEntropyEstimate`
    and `TwoPotentialClaim` from `External.SchlickeweiSubspaceTheorem` alone.
@@ -422,11 +422,11 @@ private theorem sum_y0_hist_eq_hist0 {Ω : Type*} (a b l : ℕ) (F : Finset Ω) 
     simp only [mem_filter, Prod.mk.injEq, and_assoc]
 
 /-- **Global fixed-parameter bound**:
-Given a fixed valid choice of all Section 14 parameters (Audit §4.3) satisfying:
+Given a fixed valid choice of all Section 14 parameters satisfying:
 - Equation (39) (`hEq39`),
 - Equation (54) (`hTerm1`),
 - Equation (42) (`hEq42`),
-- Audit Lemma (C) (`hLemmaC`),
+- the finite-window estimate (C) (`hLemmaC`),
 - Global error entropy bound (`hCH`),
 every `n` and every finite joint law `(F, p, x, env)` on `[1, β]` satisfies:
 `H(⌊β^n x⌋ | env) ≤ E[orbitCost] + E_err * K_n + C_fix * (D_n + log (n + 2))`. -/
@@ -1205,7 +1205,7 @@ theorem global_twoPotential_fixed_params_le {Ω : Type*}
       ((C_y0 + B * C_d) / Real.log 2 + (3 / Real.log 2) * (c_k + C_win) + B * C_log) * logN := by ring
   linarith only [havg_main, havg_bdry, havg_exc, hBcd_1, hCfix1, hCfix2, hring]
 
-/-! ### Part 5: Audit §4.3 parameter selection, Equation (47), and `TwoPotentialClaim` -/
+/-! ### Part 5: Parameter selection, Equation (47), and `TwoPotentialClaim` -/
 
 /-- Helper: existence of large `ν ≥ 4` controlling all `ν`/`ζ` error terms simultaneously. -/
 private theorem exists_large_nu_section14 {β τ target A₁ A₂ A₃ A₄ : ℝ}
@@ -1401,7 +1401,7 @@ theorem twoPotential_floor_condEntropy_le
   have hEtarget : 0 < E_target := mul_pos hσ hcquad
   let bud : ℝ := E_target / 12
   have hbud : 0 < bud := by positivity
-  -- Step 1 (Audit §4.3): Choose `τ ∈ (0, 1 / 4)`.
+  -- Step 1: Choose `τ ∈ (0, 1 / 4)`.
   let τ : ℝ := min (1 / 8) (bud / ((2 / Real.log 2 + 1) * C_H))
   have hτ : 0 < τ := lt_min (by norm_num) (by positivity)
   have hτ' : τ < 1 / 4 := (min_le_left _ _).trans_lt (by norm_num)
@@ -1493,7 +1493,7 @@ theorem twoPotential_floor_condEntropy_le
       (A₄ := C_k0 / ζ) hcsup (by positivity) hd₁_gap L₀
   have hLmin_pos : 0 < L_min := lt_of_lt_of_le zero_lt_one ((le_max_left 1 L₀).trans hLmin_ge)
   have hLmin_L0 : L₀ ≤ L_min := (le_max_right 1 L₀).trans hLmin_ge
-  -- Step 9: Obtain `Ls : Fin J_len → ℕ` from Audit Lemma (C)!
+  -- Step 9: Obtain `Ls : Fin J_len → ℕ` from the finite-window estimate (C)!
   obtain ⟨Ls, hLs_lo, hLemmaC⟩ := exists_windowLengths_avg_le hβ_pos hd₀θ hG hCG hdiff growth
     hρ hJ_pos R₀ L_min hLmin_pos hR0L
   let L_max : ℕ := (univ : Finset (Fin J_len)).sup Ls

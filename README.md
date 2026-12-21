@@ -4,9 +4,8 @@ This repository formalizes the entropy criteria for Lebesgue densities of self-s
 
 - [Proof in English](PROOF.md) · [証明の日本語版](PROOF.ja.md)
 - [Lean theorem statements](MainStatements.lean) · [Axiom reports](VerifyAxioms.lean)
-- [Research notes](rational-self-similar-ac.md) · [Audit notes](rational-self-similar-ac-audit-ja.md) · [Formalization record](PROGRESS.md)
 
-The two proof documents cover the results connected to the Lean development and identify the three explicitly assumed source theorems. The research and audit notes also discuss questions beyond that scope.
+Each proof document gives an overview followed by a self-contained account of the formalized arguments. The detailed proof states the three external source theorems and derives the forms used in Lean.
 
 ## Verification
 

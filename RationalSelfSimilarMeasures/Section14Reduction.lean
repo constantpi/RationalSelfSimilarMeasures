@@ -6,7 +6,7 @@ import RationalSelfSimilarMeasures.DyadicPhase
 /-!
 # Section 14 (Phase 2): Information Splitting, Data Processing, and Three-Term Decomposition
 
-This module formalizes §§14.3–14.4 (Equations (50)–(53)) and Audit §3:
+This module formalizes Equations (50)–(53) in [Reduction to three local terms](../PROOF.md#reduction-to-three-local-terms):
 
 1. **Finite KL inequalities**:
    - `finiteKL_nonneg_of_nonneg`: nonnegativity of `finiteKL` for arbitrary nonnegative laws.
@@ -854,7 +854,7 @@ theorem entropy_fiber_le_crossEntropy {Ω α : Type*} (P E : Finset Ω) (Q : Ω 
     rw [sum_sub_distrib] at hdiff
     linarith
 
-/-- **Three-term decomposition of §14.4 (Audit §3.2)**:
+/-- **Three-term decomposition in [Reduction to three local terms](../PROOF.md#reduction-to-three-local-terms)**:
 If `Y` is determined by `V` on `P`, then for any event `isBad` on `W`,
 `H(V | W) ≤ H(V | Y) + ∑_{¬ isBad w} P(W=w) H(Y | W=w) + ∑_{isBad (W z)} Q z * (-log P(V z))`. -/
 theorem condEntropy_le_three_terms {Ω α β γ : Type*}

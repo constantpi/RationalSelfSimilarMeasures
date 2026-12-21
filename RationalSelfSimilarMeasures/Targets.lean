@@ -113,7 +113,7 @@ def TwoPotentialEntropyEstimate (β p : ℝ) (G : Bool → ℝ → ℝ) : Prop :
       let relativeEntropy := finiteKL Finset.univ (FiniteLaw.mass ν env) (bernoulliWordMass p)
       conditionalEntropy ≤ (1 + σ) * cost + C * (relativeEntropy + Real.log ((n : ℝ) + 2))
 
-/-- The two-potential step of §14 using the corrected hypotheses of audit §1.1. -/
+/-- The entropy implication in [The two-potential estimate](../PROOF.md#the-two-potential-estimate). -/
 def TwoPotentialClaim : Prop :=
   ∀ (S : System) (d₀ θ p : ℝ) (G : Bool → ℝ → ℝ),
     0 < d₀ → d₀ < θ → θ < 1 → 0 < p → p < d₀ / 8 →

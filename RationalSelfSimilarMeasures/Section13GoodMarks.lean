@@ -5,9 +5,8 @@ import RationalSelfSimilarMeasures.FiniteInformation
 /-!
 # Section 13.3 (Stages 2–3): Good Marks (44) and Prefix Coding (45)
 
-This module formalizes the second and third stages of Section 13.3 of
-`rational-self-similar-ac.md`, incorporating the finite-packing proof of
-Eq (45) from audit §2.1 and the mark-offset coding remarks of audit §2.2:
+This module proves the good-mark and prefix-code estimates (44)–(45) in
+[Information in exceptional windows](../PROOF.md#information-in-exceptional-windows), using finite packing and mark-offset coding:
 
 1. **Good and bad marks**:
    - `emptyHarmonicSum`, `goodMarks`, `badMarks`, `goodFamily`.
@@ -20,7 +19,7 @@ Eq (45) from audit §2.1 and the mark-offset coding remarks of audit §2.2:
    - Non-empty scale density (`goodMark_nonempty_scales_ge`): for every good mark
      `i` and scale `s ≥ S_base` with `i + 4 A 2^s ≤ n`, there are at least
      `c_J * s` non-empty scales in `[⌈c_J s⌉, s / 2]`.
-3. **Dyadic cell count via `FinitePacking.sum_card_dyadic_pairs_le`** (audit §2.1):
+3. **Dyadic cell count via `FinitePacking.sum_card_dyadic_pairs_le`**:
    - Total occupied dyadic cells across all levels `0 ≤ s ≤ H = ⌈log₂(max 1 n)⌉`
      is bounded by `C_{A, J} * (M * log(L + 2) + log(n + 2))`.
 4. **Explicit self-delimiting prefix code and Kraft's inequality — Eq (45)**:
@@ -713,7 +712,7 @@ theorem goodMark_nonempty_scales_ge {P : Finset ℕ} {n A L : ℕ} {δ C_star J 
   exact ⟨mem_Ico.mpr ⟨hu_ge, hu_le_n⟩, hemp,
     goodMark_neighborCount_ge hA2 hδ hCstar hJ hL hi u hu_ge hemp.1⟩
 
-/-! ### Part 3: Dyadic cell count bound via `FinitePacking.sum_card_dyadic_pairs_le` (Audit §2.1) -/
+/-! ### Part 3: Dyadic cell count bound via `FinitePacking.sum_card_dyadic_pairs_le` -/
 
 /-- Total number of occupied dyadic cells across levels `0 ≤ s ≤ H`. -/
 def totalDyadicCells (H : ℕ) (G : Finset ℕ) : ℕ :=
@@ -1200,7 +1199,7 @@ private theorem interior_cells_sum_le {A : ℕ} (hA2 : 2 ≤ A) {J : ℝ} (hJ : 
   ext q
   simp only [IntCells, G, S, mem_filter]
 
-/-- Audit §2.1 bound on total occupied dyadic cells of `goodMarks` using
+/-- Multiscale packing bound on total occupied dyadic cells of `goodMarks` using
 `FinitePacking.sum_card_dyadic_pairs_le`. -/
 theorem totalDyadicCells_goodMarks_le {A : ℕ} (hA2 : 2 ≤ A) {J : ℝ} (hJ : 0 ≤ J) :
     ∃ C_cell : ℝ, 0 < C_cell ∧

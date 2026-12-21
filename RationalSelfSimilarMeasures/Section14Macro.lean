@@ -20,7 +20,7 @@ the past `h₀` at time `a₀`:
    three-term decomposition (`condEntropy_le_three_terms`) to each complete subwindow.
 4. **Full macro-window bound (`macro_klPenalizedEntropy_le_of_windowLengths`)**:
    Averages over `r ∈ range (Ls j)`, shifts `s ∈ shiftConfigurations ell M`, and
-   `j : Fin J_len`, plugs in Terms 1–3 and Audit Lemma (C), chooses
+   `j : Fin J_len`, plugs in Terms 1–3 and the finite-window estimate (C), chooses
    `M = 1 + ⌊ζ * m / (k_bar + 1)⌋₊` and `ell = ⌊τ * m⌋₊`, and divides by `M`.
 -/
 
@@ -1296,7 +1296,7 @@ theorem klPenalizedEntropy_shifted_split_offset {Ω : Type*}
         (fun hv => by ext z; simp only [mem_filter])
   linarith only [hsum_step1, hblk_comb]
 
-/-! ### Part 4: Full single macro-window bound (combining Phases 1–4 + Audit Lemma (C)) -/
+/-! ### Part 4: Full single macro-window bound (combining Phases 1–4 + the finite-window estimate (C)) -/
 
 /-- Elementary monotonicity: `log (L + 2) / L ≤ log (L_min + 2) / L_min` for `1 ≤ L_min ≤ L`. -/
 private theorem log_add_two_div_antitone {L_min L : ℕ} (hLmin : 0 < L_min) (hL_ge : L_min ≤ L) :
@@ -1848,14 +1848,14 @@ private theorem macro_Pnorm_avg_le {Ω : Type*}
 /-- **Full single macro-window bound**:
 On any macro-window `[a₀, a₀ + m)` conditioned on past `h₀` (with positive mass `m₀ > 0`),
 averaging over `J_len` window lengths `Ls : Fin J_len → ℕ` (all `L_min ≤ Ls j ≤ L_max`)
-satisfying Audit Lemma (C), choosing `M = 1 + ⌊ζ * m / (k_bar + 1)⌋₊` and `ell = ⌊τ * m⌋₊`,
+satisfying the finite-window estimate (C), choosing `M = 1 + ⌊ζ * m / (k_bar + 1)⌋₊` and `ell = ⌊τ * m⌋₊`,
 and dividing by `M` yields the explicit macro-window bound in terms of:
 - `orbitCost` (coefficient **exactly 1**),
 - `L_loss` (self-information truncation loss, coefficient **1**),
 - `H_star` (truncated self-information, coefficient `exp(-c_sup * L_min) + (12 * R₀ / d₀) * (ζ / τ)`),
-- `k_bar + 1` (event count, coefficient `E_k` made arbitrarily small by the Audit §4.3 parameter order),
+- `k_bar + 1` (event count, coefficient `E_k` made arbitrarily small by the parameter selection order),
 - `boundaryCount` (coefficient `2 * ν`),
-- `macroMaxExceptionCard` averaged over `Ls j` (ready for Audit §3.2 global aggregation),
+- `macroMaxExceptionCard` averaged over `Ls j` (ready for global aggregation in (57)),
 - constant `C_win` per macro-window (summed over `O(log(n+2))` dyadic macro-windows),
 - tail increments on `Ico (m - ⌊τ * m⌋₊) m`. -/
 theorem macro_klPenalizedEntropy_le_of_windowLengths {Ω : Type*}
@@ -2069,7 +2069,7 @@ theorem macro_klPenalizedEntropy_le_of_windowLengths {Ω : Type*}
         exact ht.trans_eq (by dsimp only; rw [hk_eq]))
   -- Average `hper_j` over `j : Fin J_len` without expanding any local `let`s!
   have havg_J := avg_fin_const_two hJ_pos hper_j
-  -- Apply Audit Lemma (C) pointwise inside `meanShifts`, `∑ z ∈ P`, `∑ r_full`!
+  -- Apply the finite-window estimate (C) pointwise inside `meanShifts`, `∑ z ∈ P`, `∑ r_full`!
   have hPnorm_avg :
       ((∑ j : Fin J_len, meanShifts ell M (P_norm j)) / (J_len : ℝ)) ≤
         (m : ℝ) * (ρ + C_star / (J_len : ℝ) + C_G * (R₀ : ℝ) / (L_min : ℝ)) :=

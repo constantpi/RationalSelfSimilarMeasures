@@ -15,7 +15,7 @@ Given a normalized system `S : System` with `S.chi < S.h`:
 3. Proves **Equation (59)** (`condBlockMass_false_le`), gcd `1` for both conditional block
    distributions using the independent endpoint digits, **Equation (60)** (`exists_mask_param_eq60`),
    and `Potential (G b')` for both `b' : Bool`.
-4. Handles the **`p = 0` case** (Audit §1.3): proves injectivity of finite sums of aggregated
+4. Handles the **`p = 0` case** (see [Block parameters and the two conditional masks](../PROOF.md#block-parameters-and-the-two-conditional-masks)): proves injectivity of finite sums of aggregated
    block values first via `blockSum_injective_of_gap`, deduces `Q_k^blk = (∑ q(v)^2)^k`, and
    proves `S_blk.chi < S_blk.h₂` so Section 8 applies directly.
 -/
@@ -1073,7 +1073,7 @@ theorem exists_section15_parameters (hh : S.chi < S.h) :
         linarith only [hk_gt]
   exact ⟨κ, θ, d₀, g, N, hκ, h4κ, hd₀_pos, hd₀θ, hθ_lt1, hθ_margin, hgap, hN3, hp_lt_d, hexp_bound⟩
 
-/-! ### Part 4: The `p = 0` branch (Audit §1.3) -/
+/-! ### Part 4: The `p = 0` branch -/
 
 /-- Aggregated block `System` with contraction `r^(N + g)` and rational scores `V / b^(N - 1)`. -/
 def blockSystem (N g : ℕ) (hN : 1 ≤ N) : System where
@@ -1146,7 +1146,7 @@ private theorem blockSum_ofFn_rat (r : ℚ) {k : ℕ} (f : Fin k → ℚ) :
     rw [List.ofFn_succ, blockSum, ih, Fin.sum_univ_succ]
     simp only [Fin.val_zero, pow_zero, one_mul, Fin.val_succ, pow_succ', mul_sum, mul_assoc]
 
-/-- **Audit §1.3**: Injectivity of finite sums of aggregated block values under the gap condition. -/
+/-- Injectivity of finite sums of aggregated block values under the gap condition. -/
 theorem blockSystem_prefixSum_injective (hnorm : S.IsNormalized) {N g : ℕ} (hN : 1 ≤ N)
     (hgap : S.normDiffBlockDiameter < (S.b : ℚ) ^ (g + 1)) (k : ℕ) :
     Function.Injective ((S.blockSystem N g hN).prefixSum k) := by

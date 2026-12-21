@@ -9,7 +9,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
 # Section 15.4 & Main Equivalence Theorems: Equations (38a) and (62)
 
-This module completes the proof of Section 15 of `rational-self-similar-ac.md`:
+This module completes [Application to the Shannon entropy](../PROOF.md#application-to-the-shannon-entropy):
 1. **Independent thinned-block + gap decomposition (`System.absolutelyContinuous_of_blockSystem_ac`)**:
    Shows that for any normalized system `S`, absolute continuity of the aggregated block system
    `S.blockSystem N g hN` implies `S.law ≪ volume` by convolving with the independent gap digits.
@@ -1172,7 +1172,7 @@ theorem shannonEntropySufficiency_of_external
   -- Step 2: Select non-circular block parameters `(κ, θ, d₀, g, N)`.
   obtain ⟨κ, θ, d₀, g, N, hκ, _, hd₀, hd₀θ, hθ, hθ_margin, hgap, hN, hp_lt, h59⟩ :=
     S'.exists_section15_parameters hhS'
-  -- Step 3: Split on `p = 0` (Audit §1.3 → Section 8) vs `p > 0` (§15.1–15.4).
+  -- Step 3: Split on `p = 0` using the collision-entropy criterion vs `p > 0` (§15.1–15.4).
   rcases (S'.exceptionProb_nonneg (S'.chi + 3 * κ) (N - 2)).eq_or_lt with hp0_eq | hp0_pos
   · have hp0 : S'.exceptionProb (S'.chi + 3 * κ) (N - 2) = 0 := hp0_eq.symm
     have h59' : Real.exp (-(S'.chi + 3 * κ) * ((N - 2 : ℕ) : ℝ)) ≤

@@ -4,7 +4,7 @@ import Mathlib.Data.Int.Interval
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.FieldSimp
 
-/-! Audit §1.2: shift averaging for two fixed nonnegative sequences. -/
+/-! Shift averaging for two fixed nonnegative sequences, used in [Local entropy by superposition](../PROOF.md#local-entropy-by-superposition). -/
 
 open Finset
 

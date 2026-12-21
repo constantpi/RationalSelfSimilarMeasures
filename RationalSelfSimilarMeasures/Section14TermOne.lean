@@ -9,7 +9,7 @@ This module formalizes:
 1. `sliceWord`, `sliceWordTotal`, and `sum_bernoulli_slice_eq`: projecting `π^m` onto `[t, t + L)`
    yields `π^L`.
 2. `subwindowSelector`, `subwindowSelector_injective`, `subwindowAggWord`, `macroAuxWord`,
-   and `hammingCount_subwindowAggWord_le` (Audit §4.2: agreement with the `L`- and offset-independent
+   and `hammingCount_subwindowAggWord_le` (agreement with the `L`- and offset-independent
    auxiliary word outside the last `R₀` positions).
 3. Disjointness helpers `sum_offsetWindowStarts_inner_le` and `sum_offsetWindowStarts_closed_le`.
 4. Term 1 bounds (`subwindow_term1_le` and `offset_complete_term1_sum_le`, Equation (54)).
@@ -211,7 +211,7 @@ def subwindowAggWord {Ω : Type*} {n M L : ℕ} (a b a₀ R₀ t : ℕ) (s : Fin
   let v : Fin M → Fin L → ℤ := fun u j => shiftedMacroError a b a₀ (s u) (y (z u)) (t + j.val)
   aggEnv (subwindowSelector M L R₀ t s v) (packSubwindowEnv a₀ t s env z) r_sub
 
-/-- Macro-window auxiliary word `U_macro : ℕ → Bool` (Audit §4.2), completely independent of the
+/-- Macro-window auxiliary word `U_macro : ℕ → Bool`, completely independent of the
 subwindow length `L` and grid offset `r`. -/
 def macroAuxWord {Ω : Type*} {n M m : ℕ} (a b a₀ R₀ : ℕ) (s : Fin M → ℕ)
     (y : Ω → ℕ → ℤ) (env : Ω → Fin n → Bool) (z : Fin M → Ω) (r_full : Fin m → Bool) :
@@ -235,7 +235,7 @@ private theorem min'_eq_of_eq {α : Type*} [LinearOrder α] {s₁ s₂ : Finset 
     s₁.min' h₁ = s₂.min' h₂ := by
   subst heq; rfl
 
-/-- **Audit §4.2 agreement bound**: For any complete subwindow `[t, t + L)` in `[0, m)`,
+/-- **Auxiliary-word agreement bound**: For any complete subwindow `[t, t + L)` in `[0, m)`,
 `subwindowAggWord` agrees with `macroAuxWord` at all `j < L - R₀`, so their Hamming distance
 is at most `R₀`. -/
 theorem hammingCount_subwindowAggWord_le {Ω : Type*} {n M m R₀ t L : ℕ}

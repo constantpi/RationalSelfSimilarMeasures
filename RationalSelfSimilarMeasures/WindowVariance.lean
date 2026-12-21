@@ -4,7 +4,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! The variance estimate behind the finite-window proof of audit §4.1. -/
+/-! The variance estimate used in [Averaging the ordinary-window cost](../PROOF.md#averaging-the-ordinary-window-cost). -/
 
 open Finset
 
@@ -46,7 +46,7 @@ theorem bad_window_fraction_le_variance {k : ℕ} (hk : 0 < k)
   rw [sub_mul, div_mul_cancel₀ _ hkR.ne']
   simpa only [mul_comm (m ^ 2) (k : ℝ)] using hcount
 
-/-- The sum of the successive variance losses in the audit's averaging argument
+/-- The sum of the successive variance losses in the finite-window averaging argument
 is the difference between the initial and the final square sums. -/
 theorem window_variance_telescope (B : ℕ → ℝ) (J : ℕ) :
     (∑ j ∈ range J, (B j - B (j + 1))) = B 0 - B J := by

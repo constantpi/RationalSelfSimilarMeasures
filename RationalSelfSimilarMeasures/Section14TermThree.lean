@@ -4,8 +4,7 @@ import RationalSelfSimilarMeasures.ShiftAverage
 /-!
 # Section 14 (Phase 4): Term 3 Exception-Window Bound (Equation (57))
 
-This module formalizes §14.6 of `rational-self-similar-ac.md` following Audit §1.2
-and Audit §3.2:
+This module formalizes term 3 and Equation (57) in [The loss in the three terms](../PROOF.md#the-loss-in-the-three-terms):
 
 1. **Two-copy independent-shift overlap (`meanShifts_distinct_pair_overlap_le`)**:
    For fixed pre-shift nonnegative arrays `a, b : Ω → ℤ → ℝ` and `M` independent
@@ -173,7 +172,7 @@ theorem meanShifts_sum {ι : Type*} (s : Finset ι) {ell M : ℕ} (f : ι → (F
   unfold meanShifts
   rw [sum_comm, sum_div]
 
-/-- **Audit §1.2 two-copy independent-shift overlap bound**:
+/-- **Two-copy independent-shift overlap bound**:
 For any two fixed nonnegative pre-shift arrays `a, b : Ω → ℤ → ℝ` supported on `I, J`,
 the expected sum of `shiftedOverlap I J (a (z u)) (b (z v)) (s u) (s v) d` over all
 ordered pairs `u ≠ v` under independent copies `(P, Q)` and independent uniform shifts
@@ -300,7 +299,7 @@ theorem bernoulli_single_block_exception_le {p₀ d : ℝ}
       exact (mem_filter.mp hj).2
   rw [hcnt]
 
-/-! ### Part 3: Macro-window maximum exception family and global subadditivity (Audit §3.2) -/
+/-! ### Part 3: Macro-window maximum exception family and global subadditivity -/
 
 /-- All valid disjoint length-`L` exception families for `w` that lie completely inside
 the macro-window `[a₀, a₀ + m)`. -/
@@ -325,7 +324,7 @@ theorem validMacroExceptionFamilies_nonempty {Ω : Type*} (a b n K : ℕ) (B : �
   ⟨∅, empty_mem_validMacroExceptionFamilies a b n K B I p y env d δ L a₀ m w⟩
 
 /-- Canonical maximum-cardinality disjoint exception family contained in `[a₀, a₀ + m)`.
-Importantly (Audit §3.2), this depends ONLY on the original distribution and `[a₀, a₀ + m)`,
+Importantly, this depends ONLY on the original distribution and `[a₀, a₀ + m)`,
 NOT on any shift `s` or offset `r`. -/
 def macroMaxExceptionFamily {Ω : Type*} (a b n K : ℕ) (B : ℝ)
     (I : Finset Ω) (p : Ω → ℝ) (y : Ω → ℕ → ℤ) (env : Fin n → Bool)
@@ -366,7 +365,7 @@ theorem card_le_macroMaxExceptionCard {Ω : Type*} (a b n K : ℕ) (B : ℝ)
   exact (Finset.exists_max_image (validMacroExceptionFamilies a b n K B I p y env d δ L a₀ m w)
     Finset.card (validMacroExceptionFamilies_nonempty a b n K B I p y env d δ L a₀ m w)).choose_spec.2 V hmem
 
-/-- **Audit §3.2 global subadditivity**: for any pairwise-disjoint collection of macro-windows
+/-- **global subadditivity**: for any pairwise-disjoint collection of macro-windows
 `[a₀ k, a₀ k + m k)` inside `[0, n)`, the sum of `macroMaxExceptionCard` over the windows is
 at most the global `(maxExceptionFamily ...).card`. -/
 theorem sum_macroMaxExceptionCard_le {ι Ω : Type*} (a b n K : ℕ) (B : ℝ)
@@ -515,7 +514,7 @@ Term 3 contribution (sum of bad-window conditional cross-entropies) is bounded b
 4. Shift-straddling boundary term `M * B * L`,
 5. Light-info self-exception term `(2 * δ * R₀ / d₀) * M * k_bar`,
 6. Heavy-info self-exception term `M * B * L * E[macroMaxExceptionCard ... (d₀ / 4) δ L a₀ m]`
-   (completely independent of shift `s` and offset `r`, ready for Audit §3.2 global aggregation!). -/
+   (completely independent of shift `s` and offset `r`, ready for global aggregation in (57)!). -/
 theorem macro_offsetAvg_term3_le {Ω : Type*}
     {a b a₀ n m ell M R₀ L K : ℕ}
     (ham : a₀ + m ≤ n) (hL : 0 < L)

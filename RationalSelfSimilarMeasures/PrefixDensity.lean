@@ -3,7 +3,8 @@ import RationalSelfSimilarMeasures.ConditionalEntropy
 import RationalSelfSimilarMeasures.Truncation
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
-/-! The posterior entropy given the infinite sum, and the cancellation in §3.2. -/
+/-! The posterior entropy given the infinite sum, and the density-log cancellation in
+[Strict necessity and the noninteger boundary](../PROOF.md#strict-necessity-and-the-noninteger-boundary). -/
 
 open scoped ENNReal NNReal
 open MeasureTheory Finset ProbabilityTheory

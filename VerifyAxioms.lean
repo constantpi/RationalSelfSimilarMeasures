@@ -152,7 +152,7 @@ open RationalSelfSimilarMeasures
 #print axioms RoundedOrbit.maxExceptionFamily_card_le
 #print axioms RoundedOrbit.expected_exceptionFamily_le
 
--- Section 14 (Audit §4 finite-sum Lemmas (A)–(C), Eqs (50)–(57), Eq (47), TwoPotentialClaim)
+-- Section 14 (finite-window estimates (A)–(C), Eqs (50)–(57), Eq (47), TwoPotentialClaim)
 #print axioms RoundedOrbit.normalWindowCost_windowSum_le
 #print axioms RoundedOrbit.normalWindowCost_offsetAvg_le
 #print axioms RoundedOrbit.exists_windowLengths_avg_le

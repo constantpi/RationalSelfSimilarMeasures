@@ -3,8 +3,7 @@ import RationalSelfSimilarMeasures.Section14TermOne
 /-!
 # Section 14 (Phase 3b): Term 2 Bounds (Equations (55)–(56))
 
-This module formalizes the Term 2 bounds of §14.5 of `rational-self-similar-ac.md`
-and Audit §§1.2, 3.2:
+This module formalizes term 2 and Equations (55)–(56) in [The loss in the three terms](../PROOF.md#the-loss-in-the-three-terms):
 
 1. `abs_residual_decay_of_zero_errors`: geometric decay `|z_i| = β^{-R₀} |z_{i+R₀}|`
    when `R₀` consecutive errors vanish.
