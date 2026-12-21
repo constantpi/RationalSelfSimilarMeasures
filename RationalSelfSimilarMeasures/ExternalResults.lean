@@ -51,10 +51,12 @@ def seriesLaw (D : Finset ℚ) (r : ℝ) (p : ℕ → PMF D) : Measure ℝ :=
   (Measure.infinitePi (fun i => (p i).toMeasure)).map
     (fun d => ∑' i : ℕ, r ^ i * ((d i : ℚ) : ℝ))
 
-private def sumAt (D : Finset ℚ) (r : ℝ) (n : ℕ) (w : Fin n → D) : ℝ :=
+/-- The sum coded by a word of length `n`. -/
+def sumAt (D : Finset ℚ) (r : ℝ) (n : ℕ) (w : Fin n → D) : ℝ :=
   ∑ j : Fin n, r ^ j.val * ((w j : ℚ) : ℝ)
 
-private def pathMass (D : Finset ℚ) (p : ℕ → PMF D) (n : ℕ) (w : Fin n → D) : ℝ :=
+/-- The product of the successive score probabilities. -/
+def pathMass (D : Finset ℚ) (p : ℕ → PMF D) (n : ℕ) (w : Fin n → D) : ℝ :=
   ∏ j : Fin n, (p j (w j)).toReal
 
 /-- Exponential separation of positive-weight words simultaneously for every
@@ -103,10 +105,12 @@ def worstSpectrum (D : Finset ℚ) (r q : ℝ) (menu : Finset (PMF D)) : ℝ :=
     -Real.log (sSup ((fun p => dyadicEnergy (seriesLaw D r p) q m) '' fullShift menu)) /
       ((m : ℝ) * Real.log 2)) atTop
 
-private def stoppingLength (r : ℝ) (m : ℕ) : ℕ :=
+/-- First strict crossing of a dyadic scale for a fixed ratio. -/
+def stoppingLength (r : ℝ) (m : ℕ) : ℕ :=
   ⌊(m : ℝ) * Real.log 2 / Real.log (1 / r)⌋₊ + 1
 
-private def stoppedEnergy (D : Finset ℚ) (r q : ℝ) (m : ℕ) (p : ℕ → PMF D) : ℝ :=
+/-- Sum of q-th powers of stopped word probabilities. -/
+def stoppedEnergy (D : Finset ℚ) (r q : ℝ) (m : ℕ) (p : ℕ → PMF D) : ℝ :=
   ∑ w : Fin (stoppingLength r m) → D, (pathMass D p (stoppingLength r m) w) ^ q
 
 /-- The subcritical lower bound from Shmerkin–Usuki, Corollary 5.5 and

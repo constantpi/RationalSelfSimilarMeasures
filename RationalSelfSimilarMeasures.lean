@@ -61,3 +61,4 @@ import RationalSelfSimilarMeasures.WindowVariance
 import RationalSelfSimilarMeasures.SchlickeweiSource
 import RationalSelfSimilarMeasures.SourceTheorems
 import RationalSelfSimilarMeasures.FixedRatioMarkov
+import RationalSelfSimilarMeasures.StoppedSeparation

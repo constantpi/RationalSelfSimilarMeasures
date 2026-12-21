@@ -254,3 +254,6 @@ open RationalSelfSimilarMeasures
 #print axioms FullShiftMarkov.prefixKernel_eq_independent
 #print axioms FullShiftMarkov.orbitKernel_eq_independent
 #print axioms FullShiftMarkov.lawKernel_eq_seriesLaw
+#print axioms FullShiftMarkov.stoppedEnergy_eq
+#print axioms FullShiftMarkov.endpoints_subset
+#print axioms FullShiftMarkov.stoppedSupport_separation

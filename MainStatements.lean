@@ -342,3 +342,6 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check FullShiftMarkov.prefixKernel_eq_independent
 #check FullShiftMarkov.orbitKernel_eq_independent
 #check FullShiftMarkov.lawKernel_eq_seriesLaw
+#check FullShiftMarkov.stoppedEnergy_eq
+#check FullShiftMarkov.endpoints_subset
+#check FullShiftMarkov.stoppedSupport_separation

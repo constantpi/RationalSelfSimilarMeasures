@@ -145,6 +145,24 @@ def stoppedKernel (M : FixedRatioMarkovModel X) (m : ℕ) :
     Kernel X ((i : Finset.Iic (M.stop m)) → X) :=
   M.prefixKernel (M.stop m)
 
+/-- The atomic support of the stopped trajectory law. -/
+def stoppedSupport (M : FixedRatioMarkovModel X) (m : ℕ) (x : X) :
+    Set ((i : Finset.Iic (M.stop m)) → X) :=
+  {z | 0 < M.stoppedKernel m x {z}}
+
+/-- The q-energy of the stopped trajectory law, before projecting to scores. -/
+def stoppedEnergy (M : FixedRatioMarkovModel X) (q : ℝ) (m : ℕ) (x : X) : ℝ :=
+  ∑' z, (M.stoppedKernel m x {z}).toReal ^ q
+
+/-- All endpoint pairs have the same contraction in a fixed-ratio model. -/
+def endpoints (M : FixedRatioMarkovModel X) (m : ℕ) (x : X) : Set (ℝ × X) :=
+  (fun z : Finset.Iic (M.stop m) → X =>
+    (M.ratio ^ (M.stop m), z ⟨M.stop m, Finset.mem_Iic.mpr le_rfl⟩)) '' M.stoppedSupport m x
+
+/-- Finite path coding includes the score of the initial state. -/
+def prefixCode (M : FixedRatioMarkovModel X) {n : ℕ} (z : Finset.Iic n → X) : ℝ :=
+  ∑ j : Finset.Iic n, M.ratio ^ j.val * M.digit (z j)
+
 /-- On a singleton prefix, extending by a state multiplies the prefix
 probability by the transition probability from its last state. -/
 theorem prefixKernel_singleton_succ [MeasurableSingletonClass X]
@@ -576,6 +594,138 @@ theorem lawKernel_eq_seriesLaw (x : State menu) {r : ℝ} (hr : 0 < r) (hr' : r 
   congr 1
   funext a
   exact orbitCode_path menu x a hr hr'
+
+/-- Encode a score word as a finite path starting at the chosen state. -/
+def prefixOfWord (x : State menu) {n : ℕ} (w : Fin n → D) : Finset.Iic n → State menu :=
+  wordPrefix menu x (fun j => finLabels D (w j))
+
+theorem prefixOfWord_injective (x : State menu) (n : ℕ) :
+    Function.Injective (prefixOfWord menu x (n := n)) := by
+  intro u v h
+  funext j
+  apply (finLabels D).injective
+  simpa [prefixOfWord, wordPrefix, frestrictLe_apply, path, filledWord, j.isLt] using
+    congrArg Prod.snd (congrFun h ⟨j.val+1, Finset.mem_Iic.mpr j.isLt⟩)
+
+/-- The initial state contributes a common translation to all word codes. -/
+theorem prefixCode_prefixOfWord (x : State menu) {r : ℝ} (hr : 0 < r) (hr' : r < 1)
+    {n : ℕ} (w : Fin n → D) :
+    (model menu r hr hr').prefixCode (prefixOfWord menu x w) =
+      digit menu x + r * External.sumAt D r n w := by
+  let e : Fin (n + 1) ≃ Finset.Iic n :=
+    ⟨fun j => ⟨j.val, Finset.mem_Iic.mpr (Nat.lt_succ_iff.mp j.isLt)⟩,
+      fun j => ⟨j.val, Nat.lt_succ_iff.mpr (Finset.mem_Iic.mp j.property)⟩, fun _ => rfl, fun _ => rfl⟩
+  unfold FixedRatioMarkovModel.prefixCode
+  rw [← e.sum_comp, Fin.sum_univ_succ, External.sumAt, Finset.mul_sum]
+  congr 1
+  · change r ^ (0 : ℕ) * digit menu x = digit menu x
+    simp
+  · refine Finset.sum_congr rfl fun j _ => ?_
+    change r ^ (j.val + 1) * digit menu
+      (shiftBy menu x.1 (j.val + 1), filledWord menu x (fun i => finLabels D (w i)) j.val) = _
+    simp [digit, filledWord, j.isLt, pow_succ]
+    ring
+
+private theorem prefixKernel_apply_prefixOfWord (x : State menu) {n : ℕ}
+    (w : Fin n → D) {r : ℝ} (hr : 0 < r) (hr' : r < 1) :
+    (model menu r hr hr').prefixKernel n x {prefixOfWord menu x w} =
+      ∏ j : Fin n, environment menu x j (w j) := by
+  rw [prefixOfWord, wordPrefix, prefixKernel_path_probability,
+    ← Fin.prod_univ_eq_prod_range]
+  refine Finset.prod_congr rfl fun j _ => ?_
+  simp [filledWord, j.isLt, digitLaw, environment, PMF.map_apply]
+
+private theorem prefixKernel_singleton_zero (x : State menu) {n : ℕ}
+    (z : Finset.Iic n → State menu) {r : ℝ} (hr : 0 < r) (hr' : r < 1)
+    (hz : z ∉ Set.range (prefixOfWord menu x (n := n))) :
+    (model menu r hr hr').prefixKernel n x {z} = 0 := by
+  have hF : Measurable (fun a => frestrictLe (π := fun _ => State menu) n (path menu x a)) :=
+    (measurable_frestrictLe n).comp (measurable_path menu x)
+  rw [prefixKernel_eq_independent, Measure.map_apply hF (MeasurableSet.singleton _)]
+  suffices h : (fun a => frestrictLe (π := fun _ => State menu) n (path menu x a)) ⁻¹' {z} = ∅ by
+    rw [h, measure_empty]
+  apply Set.eq_empty_iff_forall_notMem.mpr
+  intro a ha
+  apply hz
+  refine ⟨fun j => (finLabels D).symm (a j), ?_⟩
+  change frestrictLe (π := fun _ => State menu) n (path menu x a) = z at ha
+  rw [← ha]
+  funext j
+  rcases j with ⟨j, hj⟩
+  cases j with
+  | zero => rfl
+  | succ j =>
+    have hj' : j < n := Finset.mem_Iic.mp hj
+    simp [prefixOfWord, wordPrefix, frestrictLe_apply, path, filledWord, hj']
+
+/-- Positive stopped paths are precisely the images of positive words. -/
+theorem mem_stoppedSupport_iff (x : State menu) {r : ℝ} (hr : 0 < r) (hr' : r < 1)
+    (m : ℕ) (z : Finset.Iic (External.stoppingLength r m) → State menu) :
+    z ∈ (model menu r hr hr').stoppedSupport m x ↔
+      ∃ w : Fin (External.stoppingLength r m) → D,
+        prefixOfWord menu x w = z ∧ 0 < External.pathMass D (environment menu x) _ w := by
+  have hmass (w : Fin (External.stoppingLength r m) → D) :
+      ((model menu r hr hr').prefixKernel (External.stoppingLength r m) x
+        {prefixOfWord menu x w}).toReal = External.pathMass D (environment menu x) _ w := by
+    rw [prefixKernel_apply_prefixOfWord menu x w hr hr', ENNReal.toReal_prod]
+    rfl
+  constructor
+  · intro hz
+    have hh : z ∈ Set.range (prefixOfWord menu x (n := External.stoppingLength r m)) := by
+      by_contra hn
+      exact (ne_of_gt hz) (prefixKernel_singleton_zero menu x z hr hr' hn)
+    obtain ⟨w, rfl⟩ := hh
+    refine ⟨w, rfl, ?_⟩
+    rw [← hmass]
+    exact ENNReal.toReal_pos (ne_of_gt hz) (measure_ne_top _ _)
+  · rintro ⟨w, rfl, hw⟩
+    rw [← hmass] at hw
+    exact (ENNReal.toReal_pos_iff.mp hw).1.bot_lt
+
+/-- A stopped trajectory has a unique positive-weight word. Its energy
+therefore agrees with the word energy, including zero-probability scores. -/
+theorem stoppedEnergy_eq (x : State menu) {r : ℝ} (hr : 0 < r) (hr' : r < 1)
+    (q : ℝ) (hq : 0 < q) (m : ℕ) :
+    (model menu r hr hr').stoppedEnergy q m x =
+      External.stoppedEnergy D r q m (environment menu x) := by
+  let M := model menu r hr hr'
+  let n := M.stop m
+  let f := prefixOfWord menu x (n := n)
+  have hf : Function.Injective f := prefixOfWord_injective menu x n
+  change (∑' z, (M.prefixKernel n x {z}).toReal ^ q) =
+    ∑ w : Fin n → D, (External.pathMass D (environment menu x) n w) ^ q
+  rw [tsum_eq_sum (s := Finset.univ.image f)]
+  · rw [Finset.sum_image hf.injOn]
+    refine Finset.sum_congr rfl fun w _ => ?_
+    rw [prefixKernel_apply_prefixOfWord menu x w hr hr', ENNReal.toReal_prod]
+    rfl
+  · intro z hz
+    have hz' : z ∉ Set.range f := by simpa using hz
+    rw [prefixKernel_singleton_zero menu x z hr hr' hz', ENNReal.toReal_zero, Real.zero_rpow hq.ne']
+
+/-- From a fixed state the stopped menu coordinate is deterministic, and
+all possible endpoint pairs are indexed by the last digit. -/
+theorem endpoints_subset (x : State menu) {r : ℝ} (hr : 0 < r) (hr' : r < 1) (m : ℕ) :
+    (model menu r hr hr').endpoints m x ⊆
+      Set.range (fun d : Fin D.card =>
+        (r ^ (model menu r hr hr').stop m, (shiftBy menu x.1 ((model menu r hr hr').stop m), d))) := by
+  let M := model menu r hr hr'
+  let n := M.stop m
+  rintro _ ⟨z, hz, rfl⟩
+  have h : z ∈ Set.range (prefixOfWord menu x (n := n)) := by
+    by_contra hn
+    exact (ne_of_gt hz) (prefixKernel_singleton_zero menu x z hr hr' hn)
+  obtain ⟨w, rfl⟩ := h
+  refine ⟨(prefixOfWord menu x w ⟨n, Finset.mem_Iic.mpr le_rfl⟩).2, ?_⟩
+  have hh (i : Finset.Iic n) (hi : 0 < i.val) :
+      (prefixOfWord menu x w i).1 = shiftBy menu x.1 i.val := by
+    obtain ⟨i, hi'⟩ := i
+    cases i with
+    | zero => exact False.elim (Nat.not_lt_zero _ hi)
+    | succ j => rfl
+  change (r ^ n, shiftBy menu x.1 n, _) =
+    (r ^ n, prefixOfWord menu x w ⟨n, Finset.mem_Iic.mpr le_rfl⟩)
+  rw [← hh ⟨n, Finset.mem_Iic.mpr le_rfl⟩ (M.stop_isLeast m).1.1]
 
 end
 end FullShiftMarkov
