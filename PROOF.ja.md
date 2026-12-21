@@ -57,5 +57,15 @@ $r=1/b$ なら、$X$ を定数倍したものの小数部分は、$b$ 倍して�
 - **`External.ShmerkinTheorem62`。** Shmerkin、arXiv:1609.07802v3、Definition 6.1 と Theorem 6.2 の小球評価。固定縮小率と有限有理得点の分布に特殊化し、正質量の台による多項式の指数分離、実際の最大原子質量、開球を用いる。Lean は語の指数分離を多項式の指数分離に移し、最大原子質量の任意の上界を使えることを示す。指数に余裕を取り、半径の上限を小さくして閉区間の評価に変換する。[Shmerkin, *On Furstenberg’s intersection conjecture, self-similar measures, and the $L^q$ norms of convolutions*](https://arxiv.org/pdf/1609.07802v3#page=47) · [ShmerkinSource.lean](RationalSelfSimilarMeasures/ShmerkinSource.lean)
 - **`External.ShmerkinUsukiSource`。** Shmerkin–Usuki、arXiv:2611.00962v1。最悪スペクトルの極限の存在には Lemma 4.4、平坦化には Corollary 5.5、停止経路の下界には Theorem 6.1 を使う。1次元、固定縮小率、コンパクト距離化可能な状態空間、有限分岐に特殊化する。$T(q)<q-1$ は直線上の非飽和性の1次元での形である。端点数の劣指数成長と分割内の一様指数分離は Definitions 5.1 と 6.4 に対応し、台の一様有界性は §2.3 による。Lean は全シフトの Markov 核を構成し、時刻0の初期得点を含む法則を独立級数のアフィン像と同定する。厳密な停止時刻は $\lfloor m\log 2/\log(1/r)\rfloor+1$ である。アフィン変換下でスペクトルを照合し、停止路の質量を語の質量に一致させ、端点数を得点数で抑え、語長での分離を1クラスの停止経路の分離へ移すところも Lean で証明する。[Shmerkin–Usuki, *Markov-driven self-similar measures and non-homogeneous slicing*](https://arxiv.org/html/2611.00962v1) · [ShmerkinUsukiSource.lean](RationalSelfSimilarMeasures/ShmerkinUsukiSource.lean)
 
-上記3件は明示的な命題の引数であり、それらの原典の証明は外部にある。各原典版からこの証明で用いる形への接続は Lean の定理である。有限測度の Fourier 判定 `finiteMeasureFourierCriterion` は Mathlib の Plancherel 等長性と Fourier 反転公式から Lean で証明する。$L^2$ 逆変換が滑らかな試験関数上で元の測度を表すことを示し、測度の一意性と正値性から非負の密度を得る。[FiniteMeasureFourier.lean](RationalSelfSimilarMeasures/FiniteMeasureFourier.lean)
+ここで $\mathcal D_m$ を半開二進区間の分割、$E_m(\nu)=\sum_{I\in\mathcal D_m}\nu(I)^q$、$P_x^{[m]}$ を状態 $x$ からの停止経路の法則とする。原典版のスペクトルと非飽和時の不等式は、底2の対数で次の形になる。
 
+$$
+T(q)=\lim_{m\to\infty}\frac{-\log_2\sup_x E_m(\mu_x)}{m},
+\qquad
+\liminf_{m\to\infty}\inf_x
+  \frac{-\log_2 \sum_z P_x^{[m]}(\{z\})^q}{m}\le T(q).
+$$
+
+左辺の和は停止経路について取る。全シフトでは各正質量の経路が一つの正質量の語に対応し、その確率は得点確率の積になる。また、アフィン変換の前後で二進エネルギーを両方向に比較すると、対数の差は状態と尺度に一様に有界になる。この二つの事実を使って、原典版の不等式に現れる量を、Lean で使う有限メニューの量に同定する。[DyadicAffineEnergy.lean](RationalSelfSimilarMeasures/DyadicAffineEnergy.lean) · [FixedRatioMarkov.lean](RationalSelfSimilarMeasures/FixedRatioMarkov.lean)
+
+上記3件は明示的な命題の引数であり、それらの原典の証明は外部にある。各原典版からこの証明で用いる形への接続は Lean の定理である。有限測度の Fourier 判定 `finiteMeasureFourierCriterion` は Mathlib の Plancherel 等長性と Fourier 反転公式から Lean で証明する。$L^2$ 逆変換が滑らかな試験関数上で元の測度を表すことを示し、測度の一意性と正値性から非負の密度を得る。[FiniteMeasureFourier.lean](RationalSelfSimilarMeasures/FiniteMeasureFourier.lean)
