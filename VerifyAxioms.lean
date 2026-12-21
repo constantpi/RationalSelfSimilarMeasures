@@ -257,3 +257,15 @@ open RationalSelfSimilarMeasures
 #print axioms FullShiftMarkov.stoppedEnergy_eq
 #print axioms FullShiftMarkov.endpoints_subset
 #print axioms FullShiftMarkov.stoppedSupport_separation
+#print axioms FixedRatioMarkovModel.exists_bound_orbitCode
+#print axioms DyadicAffineEnergy.affine_comparison
+#print axioms FullShiftMarkov.subexponentialEndpoints_model
+#print axioms FullShiftMarkov.uniformlySeparated_model
+#print axioms FullShiftMarkov.shmerkinUsukiStoppedPathBound_of_source
+#print axioms shannonEntropySufficiency_of_sources
+#print axioms entropyDensityEquivalence_of_sources
+#print axioms absolutelyContinuous_iff_chi_lt_h_of_sources
+#print axioms singular_iff_h_le_chi_of_sources
+#print axioms rational_absolutelyContinuous_iff_of_sources
+#print axioms rational_hasDensity_iff_of_sources
+#print axioms rational_singular_iff_of_sources

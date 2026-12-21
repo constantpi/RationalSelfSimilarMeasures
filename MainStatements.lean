@@ -345,3 +345,30 @@ open MeasureTheory RationalSelfSimilarMeasures
 #check FullShiftMarkov.stoppedEnergy_eq
 #check FullShiftMarkov.endpoints_subset
 #check FullShiftMarkov.stoppedSupport_separation
+
+-- Shmerkin–Usuki v1 and the finite-menu specialization.
+#check External.ShmerkinUsukiSource
+#check FixedRatioMarkovModel.exists_bound_orbitCode
+#check DyadicAffineEnergy.affine_comparison
+#check FullShiftMarkov.subexponentialEndpoints_model
+#check FullShiftMarkov.uniformlySeparated_model
+#check (FullShiftMarkov.shmerkinUsukiStoppedPathBound_of_source :
+  External.ShmerkinUsukiSource → External.ShmerkinUsukiStoppedPathBound)
+
+-- The three-input forms of the Shannon and all-rational results.
+#check shannonEntropySufficiency_of_sources
+#check entropyDensityEquivalence_of_sources
+#check absolutelyContinuous_iff_chi_lt_h_of_sources
+#check singular_iff_h_le_chi_of_sources
+#check (rational_absolutelyContinuous_iff_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 → External.ShmerkinUsukiSource →
+    ∀ S : RationalSystem, S.law ≪ volume ↔
+      (S.a = 1 ∧ S.h = S.chi) ∨ (1 < S.a ∧ S.chi < S.h))
+#check (rational_hasDensity_iff_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 → External.ShmerkinUsukiSource →
+    ∀ S : RationalSystem, S.HasDensity ↔
+      (S.a = 1 ∧ S.h = S.chi) ∨ (1 < S.a ∧ S.chi < S.h))
+#check (rational_singular_iff_of_sources :
+  External.SchlickeweiSource → External.ShmerkinTheorem62 → External.ShmerkinUsukiSource →
+    ∀ S : RationalSystem, S.law ⟂ₘ volume ↔
+      (S.a = 1 ∧ S.h < S.chi) ∨ (1 < S.a ∧ S.h ≤ S.chi))

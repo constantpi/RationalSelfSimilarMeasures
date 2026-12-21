@@ -168,7 +168,11 @@
 
 `FullShiftMarkov.orbitKernel_eq_independent` は有限周辺分布からの一意性で無限軌道分布を同定する。従来のタイムアウトは、軌道測度の有限射影を直接射影族に採用して解消した。`FullShiftMarkov.lawKernel_eq_seriesLaw` は初期得点を含む軌道の符号化測度を、独立級数の法則のアフィン像として同定する。`FullShiftMarkov.stoppedEnergy_eq` は経路を得点和で集約せずに停止エネルギーを既存の語のエネルギーに一致させる。`FullShiftMarkov.endpoints_subset` は端点対が最終得点の有限集合で添字付けされることを示す。
 
-Phase 5 の分離の移行は `FullShiftMarkov.stoppedSupport_separation` で証明済み。語長 `N` から `m = ⌊N log₂(1/r)/2⌋₊` を選び、同じ正確率の尾部で延長した語の分離を停止尺度に移す。分離指数を大きく取り、初期得点に続く倍率 `r` を吸収した。アフィン写像下での最悪スペクトルの一致と、Shmerkin–Usuki 原典版を使う最終定理の接続が残る。
+Phase 5 の分離の移行は `FullShiftMarkov.stoppedSupport_separation` で証明済み。語長 `N` から `m = ⌊N log₂(1/r)/2⌋₊` を選び、同じ正確率の尾部で延長した語の分離を停止尺度に移す。分離指数を大きく取り、初期得点に続く倍率 `r` を吸収した。`DyadicAffineEnergy.affine_comparison` は二つの半開区間分割の交差セルに対して有限和の冪不等式を適用し、両方向の二進エネルギーを倍率のみに依存する定数で比較する。この評価を全状態での上限に移し、対数と尺度で正規化した後の差が \(O(1/m)\) となることから最悪スペクトルを一致させた。停止経路については正値性と上界 1 を証明し、状態上の指数の下限とエネルギーの上限をとる既存定義を照合した。
+
+`External.ShmerkinUsukiSource` は原典 v1 の Lemma 4.4 のスペクトル極限と、Corollary 5.5・Theorem 6.1 の組合せを、1次元・固定縮小率・コンパクト距離化可能な状態空間・有限分岐に特化して記述する。Definition 5.1 の各整数尺度での一様有限性と劣指数的端点成長、Definition 6.4 の分割条件を明示した。全シフトでは端点対の個数は得点数以下で、分離には全支持を1クラスとする。符号化は初期得点を含み、停止条件は狭義。台について原典 §2.3 が認める一様有界版を採用し、`FixedRatioMarkovModel.exists_bound_orbitCode` で幾何級数による一様上界を証明した。
+
+`FullShiftMarkov.shmerkinUsukiStoppedPathBound_of_source` が原典版を既存の有限メニュー評価に接続する。Phase 1–5 の結果を `SourceTheorems.lean` に統合済み。非整数底の Shannon 十分性・密度との同値性と、有理底全体の絶対連続性・密度・特異性の特徴付けの原典版入力は `SchlickeweiSource`、`ShmerkinTheorem62`、`ShmerkinUsukiSource` の3件。原典の定理そのものは外部入力であり、Lean で証明した範囲はその特殊化と既存の主定理への接続。
 
 Mathlib は `StableMatching` と同じコミット `0df444a360eaa60ab8c11dca51a86af692955474`。Radon–Nikodym、独立積測度、Fekete の補題、Cayley–Hamilton、有理根定理を使用した。
 
