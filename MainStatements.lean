@@ -236,3 +236,85 @@ open MeasureTheory RationalSelfSimilarMeasures
     External.ShmerkinUsukiStoppedPathBound →
     External.FiniteMeasureFourierCriterion →
     ∀ S : System, S.law ⟂ₘ volume ↔ S.h ≤ S.chi)
+
+-- Integer-base self-similar systems (`r = 1 / b`, `b ≥ 2`), ZERO external theorems.
+#print HasEssentiallyBoundedDensity
+#check HasEssentiallyBoundedDensity.hasSquareIntegrableDensity
+#check IntegerBaseSystem
+#check (IntegerBaseSystem.tendsto_prefixEntropy_div :
+  ∀ S : IntegerBaseSystem,
+    Filter.Tendsto (fun n : ℕ => S.prefixEntropy n / (n : ℝ)) Filter.atTop (nhds S.h))
+#check (IntegerBaseSystem.h_le_chi :
+  ∀ S : IntegerBaseSystem, S.h ≤ S.chi)
+#check (IntegerBaseSystem.law_pure_type :
+  ∀ S : IntegerBaseSystem, S.law ≪ volume ∨ S.law ⟂ₘ volume)
+#check (IntegerBaseSystem.map_Tb_fractLaw :
+  ∀ S : IntegerBaseSystem, S.fractLaw.map S.Tb = S.fractLaw)
+#check (IntegerBaseSystem.partEntropy_subadditive :
+  ∀ S : IntegerBaseSystem, Subadditive S.partEntropy)
+#check (IntegerBaseSystem.tendsto_partEntropy_div :
+  ∀ S : IntegerBaseSystem,
+    Filter.Tendsto (fun n : ℕ => S.partEntropy n / (n : ℝ)) Filter.atTop (nhds S.h))
+#check (IntegerBaseSystem.h_eq_sInf_partEntropy_div :
+  ∀ S : IntegerBaseSystem,
+    S.h = sInf ((fun n : ℕ => S.partEntropy n / (n : ℝ)) '' Set.Ici 1))
+#check (IntegerBaseSystem.fractLaw_eq_volume_restrict_Ico_of_h_eq_chi :
+  ∀ S : IntegerBaseSystem, S.h = S.chi → S.fractLaw = volume.restrict (Set.Ico (0 : ℝ) 1))
+#check (IntegerBaseSystem.absolutelyContinuous_iff_h_eq_chi :
+  ∀ S : IntegerBaseSystem, S.law ≪ volume ↔ S.h = S.chi)
+#check (IntegerBaseSystem.hasDensity_iff_h_eq_chi :
+  ∀ S : IntegerBaseSystem, S.HasDensity ↔ S.h = S.chi)
+#check (IntegerBaseSystem.hasSquareIntegrableDensity_iff_h_eq_chi :
+  ∀ S : IntegerBaseSystem, HasSquareIntegrableDensity S.law ↔ S.h = S.chi)
+#check (IntegerBaseSystem.hasEssentiallyBoundedDensity_iff_h_eq_chi :
+  ∀ S : IntegerBaseSystem, HasEssentiallyBoundedDensity S.law ↔ S.h = S.chi)
+#check (IntegerBaseSystem.singular_iff_h_lt_chi :
+  ∀ S : IntegerBaseSystem, S.law ⟂ₘ volume ↔ S.h < S.chi)
+
+-- Concrete integer-base example: fair `r = 1 / 2` Bernoulli convolution.
+#check (fairBernoulliHalf_law :
+  fairBernoulliHalf.law = bernoulliConvolution (1 / 2))
+#check (fairBernoulliHalf_h_eq_chi :
+  fairBernoulliHalf.h = fairBernoulliHalf.chi)
+#check (bernoulli_half_hasEssentiallyBoundedDensity :
+  HasEssentiallyBoundedDensity (bernoulliConvolution (1 / 2)))
+#check (bernoulli_half_hasSquareIntegrableDensity :
+  HasSquareIntegrableDensity (bernoulliConvolution (1 / 2)))
+
+-- Unified model (`0 < a < b`, `gcd(a, b) = 1`) and full rational characterizations.
+#check RationalSystem
+#check RationalSystem.toIntegerBase_law
+#check RationalSystem.toIntegerBase_h
+#check RationalSystem.toIntegerBase_chi
+#check RationalSystem.toIntegerBase_hasDensity
+#check RationalSystem.toSystem_law
+#check RationalSystem.toSystem_h
+#check RationalSystem.toSystem_chi
+#check RationalSystem.toSystem_hasDensity
+#check (rational_absolutelyContinuous_iff :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.ShmerkinUsukiStoppedPathBound →
+    External.FiniteMeasureFourierCriterion →
+    ∀ S : RationalSystem,
+      S.law ≪ volume ↔
+        (S.a = 1 ∧ S.h = S.chi) ∨
+        (1 < S.a ∧ S.chi < S.h))
+#check (rational_hasDensity_iff :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.ShmerkinUsukiStoppedPathBound →
+    External.FiniteMeasureFourierCriterion →
+    ∀ S : RationalSystem,
+      S.HasDensity ↔
+        (S.a = 1 ∧ S.h = S.chi) ∨
+        (1 < S.a ∧ S.chi < S.h))
+#check (rational_singular_iff :
+  External.SchlickeweiSubspaceTheorem →
+    External.ShmerkinSmallBallBound →
+    External.ShmerkinUsukiStoppedPathBound →
+    External.FiniteMeasureFourierCriterion →
+    ∀ S : RationalSystem,
+      S.law ⟂ₘ volume ↔
+        (S.a = 1 ∧ S.h < S.chi) ∨
+        (1 < S.a ∧ S.h ≤ S.chi))
