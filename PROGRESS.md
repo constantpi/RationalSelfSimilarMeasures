@@ -158,6 +158,8 @@
 
 ## 外部定理の依存
 
+方針B Phase 1 の `finiteMeasureFourierCriterion` は外部引数なしで証明済み。周波数変換した特性関数と $L^2$ 逆変換をシュワルツ試験関数で結び付ける。有限測度とルベーグ測度を支配する和測度の上で Radon–Nikodym 密度を比較し、逆変換の実部の正部分を `withDensity` の密度として得る。
+
 Mathlib は `StableMatching` と同じコミット `0df444a360eaa60ab8c11dca51a86af692955474`。Radon–Nikodym、独立積測度、Fekete の補題、Cayley–Hamilton、有理根定理を使用した。
 
 [ExternalResults.lean](RationalSelfSimilarMeasures/ExternalResults.lean) には、Mathlib のソース検索で該当する宣言を確認できなかった引用結果を、明示的な引数として受け取れる命題の形で置いた。次元定理と部分空間定理は原資料で使う設定に特化した。検証済みの証明の依存先は、上記の Mathlib の結果とリポジトリ内で証明した補題。

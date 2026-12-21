@@ -1,3 +1,4 @@
+import RationalSelfSimilarMeasures.FiniteMeasureFourier
 import RationalSelfSimilarMeasures.BernoulliConvolution
 import RationalSelfSimilarMeasures.CollisionMaskMass
 import RationalSelfSimilarMeasures.CollisionSufficiency

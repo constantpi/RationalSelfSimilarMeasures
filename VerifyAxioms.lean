@@ -2,6 +2,9 @@ import RationalSelfSimilarMeasures
 
 open RationalSelfSimilarMeasures
 
+#print axioms finiteMeasureFourierCriterion
+#print axioms exists_L2_schwartz_representation
+
 #print axioms System.chi_lt_h_of_absolutelyContinuous
 #print axioms System.law_singular_of_h_eq_chi
 #print axioms System.law_pure_type
